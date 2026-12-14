@@ -1,5 +1,7 @@
 # BJTU Learning Workshop · 学习工坊
 
+**在线使用：[打开学习工坊](https://consider27.github.io/BJTULearningWorkshop/)**
+
 面向北京交通大学本科课程的浏览器学习平台，包含几何与代数学习、矩阵与向量计算器和微积分学习。
 
 - 几何与代数：六章课程、192 道交互基础练习、31 个资料知识专题、18 幅图解、60 道原题与完整解析。
@@ -9,7 +11,7 @@
 
 ## 使用
 
-访问 GitHub Pages，或下载本仓库，保留 `index.html` 与 `vendor` 的相对位置后双击 `index.html`。公式字体与渲染库已随仓库提供。
+访问 [在线学习工坊](https://consider27.github.io/BJTULearningWorkshop/)，或下载本仓库，保留 `index.html` 与 `vendor` 的相对位置后双击 `index.html`。公式字体与渲染库已随仓库提供。
 
 ## 资料与第三方组件
 
