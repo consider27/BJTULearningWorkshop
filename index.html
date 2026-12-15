@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111713">
 <title>学习工坊</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23005BAC%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M9%2015Q20%2013%2030%2020V51Q20%2044%209%2046ZM55%2015Q44%2013%2034%2020V51Q44%2044%2055%2046Z%22%2F%3E%3Cpath%20fill%3D%22%238EDCFF%22%20d%3D%22M45%2013H51V33L48%2030L45%2033Z%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preload" as="script" href="vendor/katex.min.js">
 
 <link rel="preload" as="style" href="vendor/katex.min.css">
@@ -75,7 +76,7 @@ header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:
   const status = document.getElementById('bootStatus');
   const ctx = track.querySelector('canvas').getContext('2d');
   try {
-    const mode = JSON.parse(localStorage.getItem('workshop-theme'))?.mode;
+    const mode = JSON.parse(localStorage.getItem('workshop-theme'))?.mode || 'system';
     dialog.classList.toggle('night', mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
   } catch {}
   dialog.showModal();
@@ -2345,7 +2346,7 @@ const qs=geometryQuestions(id);if(!qs.length)return;const selected=+document.get
 const geometrySourceStyle=document.createElement('style');geometrySourceStyle.textContent=`.geometry-source{margin:32px 0;min-width:0}.geometry-source-heading{border-top:1px solid var(--line);padding-top:25px}.geometry-sheet{padding:22px 0;border-bottom:1px solid var(--line)}.geometry-source p,.geometry-source li{line-height:2.1}.geometry-source h4{margin:24px 0 12px}.geometry-source select{display:block;max-width:100%;width:100%;margin:12px 0}.geometry-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;line-height:1.8}.geometry-check input{margin-top:6px;flex-shrink:0}.geometry-source textarea{box-sizing:border-box;min-width:0}.geometry-source .katex{font-size:1.05em}.geometry-question{padding:18px 0;line-height:2.4;overflow-x:auto}.geometry-warning{border-left:3px solid var(--green);padding:14px 18px;margin:24px 0;background:var(--panel2)}.geometry-source [aria-pressed=true]{border-color:var(--green);background:var(--panel2)}.geometry-original{scroll-margin-top:20px}.geometry-source .calc-table td .katex{white-space:nowrap}`;document.head.append(geometrySourceStyle);
 
 /* Persisted, accessible theme controls shared by every workspace. */
-const workshopTheme=(()=>{try{return JSON.parse(localStorage.getItem('workshop-theme')||'null')||{color:'#005BAC',mode:'light'}}catch{return {color:'#005BAC',mode:'light'}}})();
+const workshopTheme=(()=>{try{return JSON.parse(localStorage.getItem('workshop-theme')||'null')||{color:'#005BAC',mode:'system'}}catch{return {color:'#005BAC',mode:'system'}}})();
 const themeSystem=matchMedia('(prefers-color-scheme: dark)');
 
 function applyWorkshopTheme(){
@@ -2377,10 +2378,35 @@ body .course-chapter>button.active{background:var(--accent);color:var(--button-i
 body .course-chapter button:not(.active):hover{background:var(--accent-soft);color:var(--green)}
 body .course-lessons button.active{border-left-color:var(--accent);background:var(--accent-soft);color:var(--green)}
 `;document.head.append(themeStyle);
-const themeDialog=document.createElement('dialog');themeDialog.className='theme-settings';themeDialog.innerHTML=`<div class="row between"><h2>你的学习配色</h2><button id="closeThemeSettings" aria-label="关闭主题设置">×</button></div><p class="muted">默认交大蓝，主题色会同步用于按钮、选中状态和图形。</p><div class="theme-colors">${['#005BAC','#008577','#684bb4','#ae476b','#ed741c'].map(c=>`<button data-theme-color="${c}" style="--swatch:${c}" aria-label="主题色 ${c}"></button>`).join('')}</div><label>自定义主题色<div class="row"><input id="themeColorPicker" type="color" aria-label="主题色选择器"><input id="themeHex" type="text" maxlength="7" aria-label="十六进制主题色"></div></label><label>显示模式<select id="themeMode"><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label><p id="themeSettingsFeedback" role="status"></p><button id="resetWorkshopTheme">恢复交大蓝</button>`;document.body.append(themeDialog);
+const themeDialog=document.createElement('dialog');themeDialog.className='theme-settings';
+themeDialog.id='workshopSettings';
+themeDialog.setAttribute('aria-labelledby','settingsTitle');
+themeStyle.textContent+=`
+#workshopSettings{max-height:90dvh;overflow:auto;padding:clamp(18px,4vw,28px);width:min(480px,94vw)}
+#workshopSettings h2{display:flex;align-items:center;gap:10px;font-weight:700;margin:0}
+#workshopSettings .theme-colors{gap:clamp(5px,2vw,12px);padding:4px 0}
+#workshopSettings .theme-colors [aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px}
+#workshopSettings #themeHex{width:0;min-width:0}
+#workshopSettings #themeSettingsFeedback:empty{display:none}
+#workshopSettings .workshop-about{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.workshop-about h3{font-size:16px;margin:0 0 6px}
+#workshopSettings .workshop-about :is(a,button){display:flex;justify-content:space-between;align-items:center;width:100%;text-decoration:none;padding:12px 6px;border:0;border-radius:8px;color:var(--text);font-size:14px}
+#workshopSettings .workshop-about :is(a,button):hover{background:var(--accent-soft);color:var(--green)}
+.workshop-about span{color:var(--green);font-size:17px}
+`;
+themeDialog.innerHTML=`<div class="row between"><h2 id="settingsTitle"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23005BAC%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M9%2015Q20%2013%2030%2020V51Q20%2044%209%2046ZM55%2015Q44%2013%2034%2020V51Q44%2044%2055%2046Z%22%2F%3E%3Cpath%20fill%3D%22%238EDCFF%22%20d%3D%22M45%2013H51V33L48%2030L45%2033Z%22%2F%3E%3C%2Fsvg%3E" width="30" height="30" alt="">设置和关于</h2><button id="closeThemeSettings" aria-label="关闭设置和关于">×</button></div><p class="muted">主题色 · 默认交大蓝</p><div class="theme-colors">${['#005BAC','#008577','#684bb4','#ae476b','#ed741c'].map(c=>`<button data-theme-color="${c}" style="--swatch:${c}" aria-label="主题色 ${c}"></button>`).join('')}</div><label>自定义主题色<div class="row"><input id="themeColorPicker" type="color" aria-label="主题色选择器"><input id="themeHex" type="text" maxlength="7" aria-label="十六进制主题色"></div></label><label>显示模式<select id="themeMode"><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label><p id="themeSettingsFeedback" role="status"></p><button id="resetWorkshopTheme">恢复默认设置</button><section class="workshop-about"><h3>关于学习工坊</h3>
+<a href="https://github.com/consider27/BJTULearningWorkshop" target="_blank" rel="noopener noreferrer">GitHub 仓库主页 <span>↗</span></a>
+<a href="https://github.com/consider27/BJTULearningWorkshop/issues" target="_blank" rel="noopener noreferrer">问题与反馈 · Issues <span>↗</span></a>
+<button type="button" id="showDisclaimer">免责声明与版权说明 <span>›</span></button></section>`;document.body.append(themeDialog);
 function openWorkshopTheme(){document.getElementById('themeColorPicker').value=workshopTheme.color;document.getElementById('themeHex').value=workshopTheme.color;document.getElementById('themeMode').value=workshopTheme.mode;themeDialog.showModal()}
 function setWorkshopColor(c){if(!/^#[0-9a-f]{6}$/i.test(c)){document.getElementById('themeSettingsFeedback').textContent='请输入 # 加六位十六进制颜色，例如 #005BAC。';return}workshopTheme.color=c;applyWorkshopTheme();document.getElementById('themeColorPicker').value=c;document.getElementById('themeHex').value=c;document.getElementById('themeSettingsFeedback').textContent='主题已保存'}
-document.getElementById('closeThemeSettings').onclick=()=>themeDialog.close();document.querySelectorAll('[data-theme-color]').forEach(b=>b.onclick=()=>setWorkshopColor(b.dataset.themeColor));document.getElementById('themeColorPicker').oninput=e=>setWorkshopColor(e.target.value);document.getElementById('themeHex').onchange=e=>setWorkshopColor(e.target.value);document.getElementById('themeMode').onchange=e=>{workshopTheme.mode=e.target.value;applyWorkshopTheme()};document.getElementById('resetWorkshopTheme').onclick=()=>setWorkshopColor('#005BAC');themeSystem.addEventListener('change',()=>{if(workshopTheme.mode==='system')applyWorkshopTheme()});
+document.getElementById('closeThemeSettings').onclick=()=>themeDialog.close();document.querySelectorAll('[data-theme-color]').forEach(b=>b.onclick=()=>setWorkshopColor(b.dataset.themeColor));document.getElementById('themeColorPicker').oninput=e=>setWorkshopColor(e.target.value);document.getElementById('themeHex').onchange=e=>setWorkshopColor(e.target.value);document.getElementById('themeMode').onchange=e=>{workshopTheme.mode=e.target.value;applyWorkshopTheme()};document.getElementById('resetWorkshopTheme').onclick=()=>{
+  workshopTheme.mode='system';
+  document.getElementById('themeMode').value='system';
+  setWorkshopColor('#005BAC');
+};
+document.getElementById('showDisclaimer').onclick=()=>workshopCopyrightNotice(true);
+themeSystem.addEventListener('change',()=>{if(workshopTheme.mode==='system')applyWorkshopTheme()});
 // Keep the established quick light/dark switch; add explicit color settings beside it.
 function readableAccent(color,dark){
   let ink=color;
@@ -3566,8 +3592,12 @@ function setupWorkshopRail(){
     }
     return [btn,icon,label];
   });
+  $('themeBtn').hidden=true;
+  $('themeBtn').style.display='none';
+  headerSettings.id='workshopSettingsButton';
+  headerSettings.onclick=openWorkshopTheme;
   const items=[[$('returnPlatformHome'),'House','首页'],...links,
-    [$('exportBtn'),'Download','导出'],[$('helpBtn'),'BookMarked','使用指南'],[headerSettings,'Palette','配色设置'],[$('themeBtn'),'Moon','切换明暗主题']];
+    [$('exportBtn'),'Download','导出'],[$('helpBtn'),'BookMarked','使用指南'],[headerSettings,'SlidersHorizontal','设置和关于']];
   for(const [btn,icon,label] of items){
     btn.title=label;btn.setAttribute('aria-label',label);
     const text=document.createElement('span');text.textContent=label;
@@ -3640,15 +3670,17 @@ setupWorkshopRail();
 renderDashboard();
 
 
-function workshopCopyrightNotice(){
+function workshopCopyrightNotice(reopen=false){
   const key='workshop-copyright-v1';
-  try {if(localStorage.getItem(key)==='accepted')return;} catch {}
+  try {if(!reopen && localStorage.getItem(key)==='accepted')return;} catch {}
   const modal=document.createElement('dialog');
   modal.id='workshopCopyright';
   modal.setAttribute('aria-labelledby','copyrightTitle');
   modal.setAttribute('aria-describedby','copyrightTerms');
-  modal.innerHTML=`<style>#workshopCopyright{box-sizing:border-box;width:min(420px,92vw);margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:var(--panel)}#workshopCopyright::backdrop{background:rgba(10,20,38,.48)}#workshopCopyright h2{font-size:20px;margin:0 0 14px}#workshopCopyright p{line-height:1.8;font-size:15px;margin:10px 0}#workshopCopyright a{color:var(--green);text-decoration:underline}#workshopCopyright button{width:100%;margin-top:12px}</style><h2 id="copyrightTitle">版权与使用声明</h2><div id="copyrightTerms"><p><strong>本站资料仅限个人非商用学习，请勿外传。</strong></p><p>试卷、课件及其他资料的版权归各自权利人所有。请勿转载、售卖或用于商业培训。</p><p>侵权删除。如有侵权，请通过 <a href="https://github.com/consider27/BJTULearningWorkshop/issues/new" target="_blank" rel="noopener noreferrer">GitHub 联系我们</a>，注明相关资料和所在位置，我们将核实并删除侵权内容。</p></div><button autofocus class="primary">我已知晓</button>`;
-  modal.oncancel=e=>e.preventDefault();
+  modal.innerHTML=`<style>#workshopCopyright{box-sizing:border-box;width:min(420px,92vw);margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:var(--panel)}#workshopCopyright::backdrop{background:rgba(10,20,38,.48)}#workshopCopyright h2{font-size:20px;margin:0 0 14px}#workshopCopyright p{line-height:1.8;font-size:15px;margin:10px 0}#workshopCopyright a{color:var(--green);text-decoration:underline}#workshopCopyright button{width:100%;margin-top:12px}</style><h2 id="copyrightTitle">免责声明与版权说明</h2><div id="copyrightTerms"><p><strong>本站资料仅限个人非商用学习，请勿外传。</strong></p><p>题目识别、参考解析与自动判分可能有误，请以原卷和课程要求为准。</p><p>试卷、课件及其他资料的版权归各自权利人所有。请勿转载、售卖或用于商业培训。</p><p>侵权删除。如有侵权，请通过 <a href="https://github.com/consider27/BJTULearningWorkshop/issues/new" target="_blank" rel="noopener noreferrer">GitHub 联系我们</a>，注明相关资料和所在位置，我们将核实并删除侵权内容。</p></div><button autofocus class="primary">我已知晓</button>`;
+  if(reopen) modal.querySelector('button').textContent='返回设置';
+  modal.oncancel=e=>{if(!reopen)e.preventDefault()};
+  modal.onclose=()=>modal.remove();
   modal.querySelector('button').onclick=()=>{try{localStorage.setItem(key,'accepted')}catch{} modal.close();modal.remove()};
   document.body.append(modal);modal.showModal();
 }
