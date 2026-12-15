@@ -3056,8 +3056,52 @@ function markExamPrompts(q) {
   parts.forEach((s,i)=>{if(marked[i])frag.append(prompt([s.trim()]));else frag.append(s+(i+1<parts.length&&!marked[i+1]?'\n':''))});
   host.replaceChildren(frag);
 }
+// 只给已有的文本节点着色，保留题号、空白、选项控件和原始识别文字。
+function highlightExamCode(host) {
+  const tokens = /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<directive>#\s*(?:include\s*[<〈][^>〉\n]*[>〉]|include|define|ifn?def|endif|else|if|pragma|undef|elif))|(?<string>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|“[^”\n]*”|‘[^’\n]*’)|(?<keyword>\b(?:auto|break|case|catch|class|const|continue|default|do|else|enum|extern|for|goto|if|inline|namespace|new|delete|private|protected|public|register|return|sizeof|static|struct|switch|template|this|throw|try|typedef|union|using|virtual|volatile|while)\b)|(?<type>\b(?:bool|char|double|float|int|long|short|signed|unsigned|void|size_t|FILE|string|true|false|NULL|nullptr)\b)|(?<call>\b[A-Za-z_]\w*(?=\s*\())|(?<number>\b(?:0[xX][\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)[uUlLfF]*\b)|(?<operator>->|\+\+|--|&&|\|\||<<|>>|[+*%!=<>\-&|^\/~]=?)/g;
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    if (!walker.currentNode.parentElement.closest('.katex, .exam-token')) nodes.push(walker.currentNode);
+  }
+  for (const node of nodes) {
+    const source = node.data;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const match of source.matchAll(tokens)) {
+      const kind = Object.keys(match.groups).find(key => match.groups[key] !== undefined);
+      const span = document.createElement('span');
+      span.className = 'exam-token code-' + kind;
+      span.textContent = match[0];
+      fragment.append(source.slice(offset, match.index), span);
+      offset = match.index + match[0].length;
+    }
+    if (offset) {
+      fragment.append(source.slice(offset));
+      node.replaceWith(fragment);
+    }
+  }
+}
+originalExamStyle.textContent += `
+.exam-question-text pre{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-family:Consolas,monospace;line-height:1.8;tab-size:4}
+.exam-token{font-family:Consolas,monospace}
+.code-keyword,.code-directive{color:light-dark(#9236a1,#e8a1ff);font-weight:700}
+.code-type{color:light-dark(#005dac,#80c4ff);font-weight:600}
+.code-call{color:light-dark(#884200,#ffc47c)}
+.code-string{color:light-dark(#006a50,#78e0b8)}
+.code-number{color:light-dark(#a0284d,#ff95b1)}
+.code-operator{color:var(--green);font-weight:600}
+.code-comment{color:var(--muted);font-style:italic}
+`;
 const renderWithExamText=renderExamPaper;
-renderExamPaper=function(){renderWithExamText();markExamPrompts(activeExam.qs[activeExam.session.index])};
+renderExamPaper=function(){
+  renderWithExamText();
+  const q = activeExam.qs[activeExam.session.index];
+  markExamPrompts(q);
+  if (q.codeText || q.id.startsWith('cpp-')) {
+    examOverlay.querySelectorAll('.exam-question-text, .exam-choices label>span, .exam-solution .step-list').forEach(highlightExamCode);
+  }
+};
 originalExamStyle.textContent+=`
 .exam-question-text .exam-prompt{position:relative;padding-inline-start:1.05em;margin-block:.6em;line-height:1.95;overflow-wrap:anywhere;letter-spacing:0}
 .exam-question-text .exam-prompt:first-child{margin-top:0}
