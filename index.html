@@ -2991,7 +2991,7 @@ renderExamPaper=function(){
   const text=examOverlay.querySelector('.exam-question-text');if(q.text){
     text.style.whiteSpace='pre-wrap';text.style.overflowWrap='anywhere';text.style.userSelect='text';
     if(q.verified)text.innerHTML=calculusText(q.text);else text.textContent=q.text;
-    if(q.codeText){const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px';pre.textContent=q.text;text.replaceChildren(pre)}
+    if(q.codeText){const pre=document.createElement('pre');pre.textContent=q.text;text.replaceChildren(pre)}
   }
   if(q.type==='choice' && q.options.join('')==='ABCD'){
     examOverlay.querySelectorAll('.exam-choices label>span').forEach((span,i)=>span.textContent=`${'ABCD'[i]}`);
@@ -3068,13 +3068,30 @@ function highlightExamCode(host) {
     const source = node.data;
     const fragment = document.createDocumentFragment();
     let offset = 0;
-    for (const match of source.matchAll(tokens)) {
-      const kind = Object.keys(match.groups).find(key => match.groups[key] !== undefined);
-      const span = document.createElement('span');
-      span.className = 'exam-token code-' + kind;
-      span.textContent = match[0];
-      fragment.append(source.slice(offset, match.index), span);
-      offset = match.index + match[0].length;
+    // 先确定代码范围。独立的题号、分值、样例数据和纯数字选项都按正文显示。
+    const segments = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?:[^\u3400-\u9fff\n。！？：、，\/"'“‘]|\/(?![*/])|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|“[^”\n]*”|‘[^’\n]*’)+/g;
+    for (const segment of source.matchAll(segments)) {
+      const code = segment[0].replace(/^\s*(?:\d+\s*[.．）)](?!\d)|[A-D][.．）)])\s*/, '');
+      const start = segment.index + segment[0].length - code.length;
+      const matches = Array.from(code.matchAll(tokens));
+      const syntax = matches.some(({groups}) => groups.comment || groups.directive || groups.call || groups.type || groups.keyword);
+      const expression = /[a-zA-Z_]\w*\s*(?:\[|->|[+*/%=<>!&|^-])|(?:[=+*/%<>!&|^-])\s*[a-zA-Z_]|[a-zA-Z_]\w*\s*[;；]/.test(code);
+      if (!syntax && !expression) continue;
+      const part = document.createElement('code');
+      part.className = 'exam-code';
+      fragment.append(source.slice(offset, start));
+      let cursor = 0;
+      for (const match of matches) {
+        const kind = Object.keys(match.groups).find(key => match.groups[key] !== undefined);
+        const span = document.createElement('span');
+        span.className = 'exam-token code-' + kind;
+        span.textContent = match[0];
+        part.append(code.slice(cursor, match.index), span);
+        cursor = match.index + match[0].length;
+      }
+      part.append(code.slice(cursor));
+      fragment.append(part);
+      offset = start + code.length;
     }
     if (offset) {
       fragment.append(source.slice(offset));
@@ -3083,8 +3100,8 @@ function highlightExamCode(host) {
   }
 }
 originalExamStyle.textContent += `
-.exam-question-text pre{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-family:Consolas,monospace;line-height:1.8;tab-size:4}
-.exam-token{font-family:Consolas,monospace}
+.exam-question-text pre{margin:0;font:inherit;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.exam-code{font-family:Consolas,monospace;tab-size:4;background:transparent;color:inherit;padding:0}
 .code-keyword,.code-directive{color:light-dark(#9236a1,#e8a1ff);font-weight:700}
 .code-type{color:light-dark(#005dac,#80c4ff);font-weight:600}
 .code-call{color:light-dark(#884200,#ffc47c)}
