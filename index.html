@@ -3131,6 +3131,20 @@ function setupWorkshopRail(){
 setupWorkshopRail();
 renderDashboard();
 
+
+function workshopCopyrightNotice(){
+  const key='workshop-copyright-v1';
+  try {if(localStorage.getItem(key)==='accepted')return;} catch {}
+  const modal=document.createElement('dialog');
+  modal.id='workshopCopyright';
+  modal.setAttribute('aria-labelledby','copyrightTitle');
+  modal.setAttribute('aria-describedby','copyrightTerms');
+  modal.innerHTML=`<style>#workshopCopyright{box-sizing:border-box;width:min(420px,92vw);margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:var(--panel)}#workshopCopyright::backdrop{background:rgba(10,20,38,.48)}#workshopCopyright h2{font-size:20px;margin:0 0 14px}#workshopCopyright p{line-height:1.8;font-size:15px;margin:10px 0}#workshopCopyright a{color:var(--green);text-decoration:underline}#workshopCopyright button{width:100%;margin-top:12px}</style><h2 id="copyrightTitle">版权与使用声明</h2><div id="copyrightTerms"><p><strong>本站资料仅限个人非商用学习，请勿外传。</strong></p><p>试卷、课件及其他资料的版权归各自权利人所有。请勿转载、售卖或用于商业培训。</p><p>侵权删除。如有侵权，请通过 <a href="https://github.com/consider27/BJTULearningWorkshop/issues/new" target="_blank" rel="noopener noreferrer">GitHub 联系我们</a>，注明相关资料和所在位置，我们将核实并删除侵权内容。</p></div><button autofocus class="primary">我已知晓</button>`;
+  modal.oncancel=e=>e.preventDefault();
+  modal.querySelector('button').onclick=()=>{try{localStorage.setItem(key,'accepted')}catch{} modal.close();modal.remove()};
+  document.body.append(modal);modal.showModal();
+}
+workshopCopyrightNotice();
 </script>
 </body>
 </html>
