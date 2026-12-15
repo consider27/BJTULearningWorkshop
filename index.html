@@ -2435,7 +2435,7 @@ function loadWorkshopBank() {
   if (bankRequest) return bankRequest;
   bankRequest = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'exam-questions.js?v=8e994b2c119e';
+    script.src = 'exam-questions.js?v=d24b14ee8f66';
     script.fetchPriority = 'low';
     script.onerror = () => {
       script.remove();
@@ -3122,7 +3122,7 @@ renderExamPaper=function(){
     if(!q.steps.length)solution.querySelector('.step-list')?.remove();
     if(!q.steps.length)[...solution.querySelectorAll('h3')].find(h=>h.textContent==='详细步骤')?.remove();
     if(!q.verified && q.solutionImages?.length)(solution.querySelector('.step-list')||box).after(originalExamImages(q.solutionImages,'参考答案与解析'));
-    if(q.answer && activeExam.session.answers[q.id]){
+    if(q.grading!=='self' && q.answer && activeExam.session.answers[q.id]){
       const result=document.createElement('p');result.setAttribute('role','status');
       result.textContent=activeExam.session.answers[q.id]===q.answer?'✓ 回答正确':`本次选择 ${activeExam.session.answers[q.id]}，正确答案为 ${q.answer}`;
       box.after(result);
@@ -3221,11 +3221,56 @@ originalExamStyle.textContent += `
 .code-operator{color:var(--green);font-weight:600}
 .code-comment{color:var(--muted);font-style:italic}
 `;
+function renderPaperParts(q) {
+  const host = examOverlay.querySelector('.exam-question-text');
+  const isC = q.id.startsWith('cpp-');
+  const source = q.text;
+  const pattern = isC ? /^(?:[（(]\d+[）)]|\d+）)(?=\s*(?:按如下|（共))/gm : /^(?:[（(][12][）)]|结合材料[，,])/gm;
+  const questions = [...source.matchAll(pattern)];
+  if (questions.length && (isC ? q.topic === '编程题' : source.includes('材料'))) {
+    host.replaceChildren();
+    const passage = document.createElement('div');
+    passage.className = 'exam-passage';
+    passage.textContent = source.slice(0, questions[0].index).trim();
+    host.append(passage);
+    for (const [i, marker] of questions.entries()) {
+      const part = source.slice(marker.index, questions[i+1]?.index).trim();
+      const split = isC ? part.search(/\n(?=int |STUDENTINFO |函数原型为)/) : -1;
+      const row = document.createElement('div');
+      row.className = 'exam-prompt';
+      const title = document.createElement('strong');
+      title.textContent = (split < 0 ? part : part.slice(0, split)).replaceAll('\n','');
+      row.append(title);
+      host.append(row);
+      if (split >= 0) host.append(part.slice(split+1));
+    }
+  } else markExamPrompts(q);
+  const box = examOverlay.querySelector('.exam-solution .answer-box');
+  if (!box || !q.parts) return;
+  box.replaceChildren();
+  const label = document.createElement('strong');
+  label.textContent = q.answerScope === 'guide' ? '工坊解题思路' : '原卷参考答案' + (!isC && questions.length ? '要点' : '');
+  box.append(label);
+  for (const [i, value] of q.parts.entries()) {
+    const line = document.createElement('div');
+    line.style.whiteSpace = 'pre-wrap';
+    line.style.overflowWrap = 'anywhere';
+    const prefix = q.parts.length > 1 && !/^(?:第 |[①-⑩])/.test(value) ? '（' + (i+1) + '）' : '';
+    line.textContent = prefix + value;
+    box.append(line);
+  }
+  if (q.answerNote) {
+    const note = document.createElement('p');
+    note.textContent = q.answerNote;
+    box.append(note);
+  }
+}
 const renderWithExamText=renderExamPaper;
 renderExamPaper=function(){
   renderWithExamText();
   const q = activeExam.qs[activeExam.session.index];
-  markExamPrompts(q);
+  if (/^(cpp|xigai)-/.test(q.id)) renderPaperParts(q);
+  else markExamPrompts(q);
   if (q.codeText || q.id.startsWith('cpp-')) {
     examOverlay.querySelectorAll('.exam-question-text, .exam-choices label>span, .exam-solution .step-list').forEach(highlightExamCode);
   }
