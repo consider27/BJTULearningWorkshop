@@ -2435,7 +2435,7 @@ function loadWorkshopBank() {
   if (bankRequest) return bankRequest;
   bankRequest = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'exam-questions.js?v=d24b14ee8f66';
+    script.src = 'exam-questions.js?v=4d9a7a241c1e';
     script.fetchPriority = 'low';
     script.onerror = () => {
       script.remove();
@@ -3144,6 +3144,7 @@ const originalExamStyle=document.createElement('style');originalExamStyle.textCo
 // Highlight prompts without splitting KaTeX nodes, code or answer choices.
 function markExamPrompts(q) {
   const host=examOverlay.querySelector('.exam-question-text');
+  if (q.id.startsWith('cpp-') && q.text.includes('\n') && q.text.includes('{')) return;
   if(!host || host.querySelector('pre') || q.reference)return;
   const prompt=(nodes)=>{
     const row=document.createElement('div');row.className='exam-prompt';
@@ -3212,6 +3213,8 @@ function highlightExamCode(host) {
 }
 originalExamStyle.textContent += `
 .exam-question-text pre{margin:0;font:inherit;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.exam-question-text .exam-code,.exam-choices .exam-code{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.exam-question-text .exam-passage{white-space:pre-wrap}
 .exam-code{font-family:Consolas,monospace;tab-size:4;background:transparent;color:inherit;padding:0}
 .code-keyword,.code-directive{color:light-dark(#9236a1,#e8a1ff);font-weight:700}
 .code-type{color:light-dark(#005dac,#80c4ff);font-weight:600}
