@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#111713">
 <title>学习工坊</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 :root{color-scheme:dark;--tutorial-background:radial-gradient(ellipse at top,#22322255,transparent 75%);--operand-shadow:0 4px 20px #0002;--ghost-shadow:0 4px 16px #0004;--toast-shadow:0 8px 40px #0006;--dialog-shadow:0 25px 100px #0008;--bg:#101512;--panel:#171d19;--panel2:#1c231e;--line:#2c352e;--text:#edf2e9;--muted:#98a59b;--green:#cef78c;--purple:#b6a2ef;--cyan:#79d8c7;--red:#f49e91;--radius:18px;--font:'DM Sans','Microsoft YaHei',sans-serif}
 body.platform-home>header,body.platform-home>.shell{display:none}#platformHome:focus{outline:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}button,input,select,textarea{font:inherit}button,select{cursor:pointer}button{color:inherit;background:transparent;border:1px solid var(--line);border-radius:9px;padding:9px 13px;transition:background .18s,border-color .18s,transform .18s}button:hover{background:#2a342c;border-color:#55644f}button:active{transform:translateY(1px)}button:disabled{opacity:.35;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:3px}input,select,textarea{color:var(--text);background:#111713;border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0}input[type=range]{accent-color:var(--green);padding:0}input[type=checkbox]{accent-color:var(--green)}a{color:inherit;text-decoration:none}.mono{font-family:'Space Grotesk',Consolas,monospace;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.green{color:var(--green)}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:600}.primary{background:var(--green);border-color:var(--green);color:#18200e;font-weight:700}.primary:hover{background:#dcffa8;border-color:#dcffa8}.small{font-size:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.icon{padding:8px 10px}.pill{border-radius:30px;padding:5px 9px;font-size:11px;background:#283522;color:var(--green);white-space:nowrap}
 header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;gap:20px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{height:34px;width:34px;border-radius:9px;background:var(--green);color:#172110;display:grid;place-items:center;font:700 22px 'Space Grotesk',monospace}.brand-name{font:600 19px 'Space Grotesk',sans-serif;letter-spacing:-.7px}.brand-name span{color:var(--muted);font-weight:400}.header-right{display:flex;gap:10px;align-items:center}.local{color:var(--muted);font-size:11px;margin-right:12px}.local:before{content:'';display:inline-block;width:6px;height:6px;background:var(--green);border-radius:100%;margin-right:7px}.shell{max-width:1700px;margin:0 auto;padding:32px 34px 20px}.intro{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:25px;gap:20px}.intro h1{font-size:29px;font-weight:500;letter-spacing:-1px;margin:8px 0 10px}.intro p{color:var(--muted);margin:0;font-size:13px}.intro .edition{text-align:right;font-size:11px;line-height:1.8;color:var(--muted)}.workspace{display:grid;grid-template-columns:300px minmax(360px,1fr) 300px;gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.panel-head{padding:19px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-title{font-weight:500;font-size:14px}.panel-title .num{color:#778475;font:12px 'Space Grotesk';margin-right:9px}.panel-body{padding:18px 20px}.section{border-top:1px solid var(--line);padding:18px 20px}.section h3{margin:0 0 14px;font-weight:500;font-size:12px;color:var(--muted)}.matrix-tabs{display:flex;gap:5px;background:#101612;padding:4px;border-radius:9px}.matrix-tabs button{border:0;padding:7px 15px;font:500 12px 'Space Grotesk';color:var(--muted)}.matrix-tabs button.active{background:#35432b;color:var(--green)}.dim-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}.dim-row select{width:63px}.matrix-editor{padding:20px 8px 24px;display:flex;justify-content:center;overflow:auto}.bracket{position:relative;padding:7px 12px}.bracket:before,.bracket:after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:1.5px solid #788772;border-bottom:1.5px solid #788772}.bracket:before{left:0;border-left:1.5px solid #788772}.bracket:after{right:0;border-right:1.5px solid #788772}.cells{display:grid;gap:6px}.cells input{width:100%;padding:10px 2px;text-align:center;font:500 15px 'Space Grotesk',Consolas,monospace;background:#202921;border-color:#34402e;transition:background .2s}.cells input:hover{background:#2b3729}.matrix-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.matrix-actions button{font-size:11px;padding:8px 2px}.hint{font-size:11px;color:var(--muted);line-height:1.8;margin:14px 0 0}.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}.preset{display:flex;align-items:center;gap:9px;text-align:left;padding:10px;font-size:11px}.preset span{color:var(--green);font:17px 'Space Grotesk'}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:15px}.metric label{display:block;font-size:10px;color:var(--muted);margin-bottom:6px}.metric strong{font:500 20px 'Space Grotesk';overflow-wrap:anywhere}.metric small{color:var(--muted);font-size:11px}.center-stack{display:grid;gap:18px;min-width:0}.view-tabs{display:flex;gap:5px;flex-wrap:wrap}.view-tabs button{border:0;font-size:12px;padding:7px 11px;color:var(--muted)}.view-tabs .active{background:#303d29;color:var(--green)}.canvas-wrap{height:384px;position:relative;background:radial-gradient(ellipse at center,#1c281d 0%,#141b17 74%);overflow:hidden}.canvas-wrap canvas{width:100%;height:100%;display:block;touch-action:none}.canvas-tag{position:absolute;left:18px;top:17px;color:var(--muted);font-size:10px;letter-spacing:1px;background:#172019df;border:1px solid #32402e;padding:6px 9px;border-radius:5px;pointer-events:none}.canvas-tools{position:absolute;right:14px;top:14px;display:flex;gap:4px}.canvas-tools button{background:#19221be8;padding:5px 9px}.legend{position:absolute;bottom:15px;left:18px;display:flex;gap:17px;font-size:10px;color:#b3beb4;pointer-events:none}.legend span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--green);margin-right:6px}.legend span:nth-child(2):before{background:var(--purple)}.legend span:nth-child(3):before{background:#677563}.transform-note{font-size:11px;color:var(--muted);padding:11px 20px;border-top:1px solid var(--line);line-height:1.7}.playback{padding:17px 20px;border-top:1px solid var(--line)}.play-line{display:flex;align-items:center;gap:12px;margin-top:13px}.play-line input{flex:1;width:50px}.play-button{width:37px;height:34px;padding:0;flex-shrink:0}.progress-value{font-size:12px;min-width:37px;text-align:right}.toggle{font-size:11px;display:flex;align-items:center;gap:5px;color:var(--muted)}.speed{padding:4px;font-size:11px}.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.result-body{padding:20px;min-height:180px}.expression{font:500 18px 'Space Grotesk';margin-bottom:14px;color:var(--green)}.result-matrices{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.matrix-output{display:inline-flex;flex-direction:column;gap:8px;max-width:100%;overflow:auto}.matrix-output label{font-size:11px;color:var(--muted)}.result-grid{display:grid;gap:7px;min-width:max-content}.result-grid span{min-width:36px;padding:5px;text-align:center;font:14px 'Space Grotesk',Consolas,monospace}.result-description{font-size:12px;color:var(--muted);line-height:1.85;margin-top:18px}.result-actions{display:flex;gap:6px}.result-actions button{font-size:10px;padding:6px 8px}.operation-group{margin-bottom:21px}.operation-group:last-child{margin-bottom:0}.operation-label{font-size:10px;letter-spacing:1px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ops button{padding:10px 3px;font:13px 'Space Grotesk',var(--font)}.ops button.active{color:var(--green);background:#2c3b23;border-color:#6e8a4f}.ops button span{display:block;color:var(--muted);font:10px var(--font);margin-top:5px}.param{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-top:17px;gap:10px}.param input{width:75px}.run{width:100%;margin-top:17px;padding:12px}.steps{padding:0 20px 20px}.step-heading{font-size:12px;margin:0 0 13px;font-weight:500}.step{display:flex;gap:10px;align-items:flex-start;font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:10px}.step b{display:grid;place-items:center;flex-shrink:0;width:20px;height:20px;border:1px solid var(--line);border-radius:100%;font:10px 'Space Grotesk';color:var(--green)}.history{margin-top:23px;border-top:1px solid var(--line);padding-top:19px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}.history-label{font-size:10px;color:var(--muted);letter-spacing:1.5px}.history-list{display:flex;gap:8px;flex:1;flex-wrap:wrap}.history-item{font:11px 'Space Grotesk';padding:7px 11px;background:var(--panel)}.history-item span{color:var(--muted);margin-left:10px}.footer{display:flex;justify-content:space-between;color:#7f8d81;font-size:10px;padding-top:24px;gap:12px;flex-wrap:wrap}.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:var(--green);color:#14200c;padding:12px 23px;border-radius:10px;box-shadow:var(--toast-shadow);opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90%;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}dialog{background:var(--panel);color:var(--text);border:1px solid #46513e;border-radius:18px;width:min(540px,92vw);padding:25px;box-shadow:var(--dialog-shadow)}dialog::backdrop{background:#060d09bd;backdrop-filter:blur(5px)}dialog h2{font-size:20px;font-weight:500;margin:0 0 12px}dialog textarea{width:100%;height:160px;margin:15px 0;resize:vertical;font-family:Consolas,monospace}dialog p{font-size:12px;color:var(--muted);line-height:1.9}.heatmap{padding:35px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}.heat-grid{display:grid;gap:6px;width:min(90%,380px);aspect-ratio:1}.heat-cell{display:grid;place-items:center;border-radius:7px;font:500 16px 'Space Grotesk';transition:background .35s,transform .2s;min-width:0}.heat-cell:hover{transform:scale(1.08);z-index:1}.heat-scale{display:flex;align-items:center;gap:12px;width:min(90%,380px);font-size:10px;color:var(--muted)}.heat-scale i{height:5px;flex:1;background:linear-gradient(90deg,#ae8ce9,#233028,#cef78c);border-radius:8px}.elimination{height:100%;padding:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}.elim-step{font-size:12px;color:var(--muted);text-align:center;line-height:1.8}.elim-controls{display:flex;align-items:center;gap:15px}.elim-matrix{transition:opacity .18s}.elim-matrix .result-grid span{min-width:38px;background:#263124;border-radius:5px;padding:12px 7px}.elim-matrix .result-grid .highlight{background:#52683b;color:var(--green)}.view-content[hidden]{display:none}.result-error{color:var(--red);font-size:13px;line-height:1.8}.help-grid{display:grid;gap:10px}.help-grid p{margin:0}body.light{color-scheme:light;--tutorial-background:radial-gradient(ellipse at top,#b7cf9624,transparent 75%);--operand-shadow:0 3px 10px #4e633014;--ghost-shadow:0 3px 10px #4e633020;--toast-shadow:0 6px 22px #4e633026;--dialog-shadow:0 16px 54px #35452826;--bg:#f0f2eb;--panel:#fafbf7;--panel2:#e7ecdf;--line:#d8dfd0;--text:#263023;--muted:#65705f;--green:#41661e;--purple:#7b56ad;--cyan:#297d70;--red:#ac4435}.light input,.light select,.light textarea,.light .matrix-tabs{background:#edf1e6}.light .cells input{background:#e8efdf;border-color:#c9d7bc}.light .primary{background:#c8eb9f;color:#263c16;border-color:#bddb99}.light .canvas-wrap{background:radial-gradient(ellipse,#f4f8ec,#e5ecdf)}.light .matrix-tabs button.active,.light .ops button.active,.light .view-tabs .active{background:#dbeacb;color:#34501e}.light .preset span{color:#41661e}.light .canvas-tag,.light .canvas-tools button{background:#f0f5e9e8;color:#53644a;border-color:#c9d6bf}.light .pill{background:#e6efd8;color:#41661e}.light .legend{color:#54634d}.light .elim-matrix .result-grid span{background:#e0e8d4}.light .elim-matrix .result-grid .highlight{background:#cae3ac}.light .heat-scale{color:#516044}.light button:hover{background:#e1e9d8}.light .metric strong{color:#33462c}.light .toast{background:#cee8af}.light dialog{border-color:var(--line)}.light dialog::backdrop{background:#edf1e680;backdrop-filter:blur(4px)}.light .bracket:before,.light .bracket:after{border-color:#7b8e6d}
@@ -27,11 +27,181 @@ header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:
 .footer{line-height:1.9}.canvas-tag{max-width:51%}
 }
 </style>
+</head>
+<body class="platform-home">
+<style>
+#workshopBoot{--sky:#f3f6fb;--ink:#172c47;--soft:#526984;--blue:#005bac;--ridge:#d9e6f6;--far:#e7effa;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:16px;margin:0;border:0;border-radius:0;background:var(--sky);color:var(--ink);font:15px 'Microsoft YaHei',sans-serif;box-shadow:none}
+#workshopBoot[open]{display:grid;place-items:center}
+#workshopBoot::backdrop{background:var(--sky);backdrop-filter:none}
+#workshopBoot.night{--sky:#0b1220;--ink:#e9f0fb;--soft:#a2b4cb;--blue:#82c6ff;--ridge:#223956;--far:#162842}
+#workshopBoot>div{width:min(100%,600px);text-align:center;min-width:0}
+#workshopBoot h1{font-size:clamp(25px,5vw,34px);margin:0 0 10px;letter-spacing:.08em;color:var(--ink)}
+#bootStatus,#runnerHelp{color:var(--soft);font-size:14px;line-height:1.6}
+#runner{display:block;position:relative;width:100%;padding:0;margin:20px 0 12px;border:0;background:transparent;color:var(--blue);touch-action:manipulation;transform:none}
+#runner canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#runnerScore{position:absolute;top:0;right:6px;font:bold 15px monospace;letter-spacing:.08em}
+#bootEnter{margin-top:24px;padding:11px 30px;border:0;border-radius:12px;background:var(--blue);color:var(--sky);font-weight:bold}
+#bootEnter:disabled{visibility:hidden}
+@media(max-height:450px){#workshopBoot>div{max-width:420px}#runner,#bootEnter{margin:6px 0}#workshopBoot h1{font-size:20px;margin:0}}
+</style>
+<dialog id="workshopBoot" autofocus aria-labelledby="bootTitle">
+ <div>
+  <h1 id="bootTitle">学习工坊</h1>
+  <div id="bootStatus" role="status">正在加载学习工具…</div>
+  <button id="runner" aria-label="小恐龙跳跃" aria-describedby="runnerHelp">
+   <canvas width="300" height="92" aria-hidden="true"></canvas>
+   <span id="runnerScore">00000</span>
+  </button>
+  <div id="runnerHelp">点击跑道或按空格，让小恐龙跳过仙人掌</div>
+  <button id="bootEnter" disabled>进入学习工坊 →</button>
+ </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('workshopBoot');
+  const track = document.getElementById('runner');
+  const enter = document.getElementById('bootEnter');
+  const help = document.getElementById('runnerHelp');
+  const counter = document.getElementById('runnerScore');
+  const status = document.getElementById('bootStatus');
+  const ctx = track.querySelector('canvas').getContext('2d');
+  try {
+    const mode = JSON.parse(localStorage.getItem('workshop-theme'))?.mode;
+    dialog.classList.toggle('night', mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
+  } catch {}
+  const delay = setTimeout(showGame, 3000);
+  dialog.addEventListener('workshop-ready', () => {
+    clearTimeout(delay);
+    if (!dialog.open) finish();
+    else {
+      status.textContent = '学习工坊已就绪';
+      enter.disabled = false;
+      if (!playing && !crashed) timer = setTimeout(finish, still ? 0 : 1200);
+    }
+  }, {once:true});
+  const style = getComputedStyle(dialog);
+  const color = name => style.getPropertyValue('--' + name).trim();
+  const sky = color('sky'), blue = color('blue'), ridge = color('ridge'), far = color('far');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = false, crashed = false, distance = 0, obstacle = 230;
+  let height = 0, velocity = 0, score = 0, frame, timer;
+  const ground = 79;
+  function rect(fill, x, y, w, h) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(Math.round(x), Math.round(y), w, h);
+  }
+  function draw(time) {
+    rect(sky, 0, 0, 300, 92);
+    rect('#ffbd65', 215, 24, 16, 20);
+    rect('#ffbd65', 213, 26, 20, 16);
+    rect('#ffbd65', 211, 30, 24, 8);
+    for (let i = 0; i < 3; i++) {
+      const x = (375 + i * 116 - (distance / 8) % 348) % 348 - 32;
+      const y = [23, 11, 36][i];
+      rect(ridge, x, y, 28, 2);
+      rect(ridge, x + 6, y - 3, 14, 3);
+      rect(ridge, x + 10, y - 5, 6, 2);
+    }
+    for (let x = 0; x < 300; x += 3) {
+      const peak = Math.abs((x + distance / 10) % 120 - 60);
+      const hill = Math.abs((x + 35 + distance / 6) % 90 - 45);
+      rect(far, x, 40 + peak * .6, 3, 40);
+      rect(ridge, x, 57 + hill * .45, 3, 23);
+    }
+    rect(sky, 0, ground, 300, 13);
+    rect(blue, 0, ground, 300, 1);
+    for (let i = 0; i < 14; i++) rect(ridge, (i * 22 + 308 - distance % 308) % 308, 83 + i % 3 * 2, 2 + i % 5, 1);
+    const x = obstacle;
+    rect('#349c80', x + 5, 61, 5, 18);
+    rect('#349c80', x, 65, 3, 8);
+    rect('#349c80', x, 70, 6, 3);
+    rect('#349c80', x + 12, 63, 3, 7);
+    rect('#349c80', x + 9, 67, 6, 3);
+    const y = ground - height;
+    const step = !height && !crashed && (playing || !still) ? Math.floor(time / 130) % 2 : 0;
+    // 戴围巾的小恐龙，脚底对齐跑道。
+    rect(blue, 32, y - 17, 4, 9);
+    rect(blue, 35, y - 13, 16, 9);
+    rect(blue, 39, y - 16, 13, 11);
+    rect(blue, 44, y - 24, 12, 14);
+    rect(blue, 46, y - 26, 8, 3);
+    rect(blue, 54, y - 20, 7, 8);
+    rect(sky, 55, y - 15, 6, 1);
+    rect(sky, 51, y - 23, 3, crashed ? 1 : 4);
+    rect(blue, 52, y - 9, 4, 2);
+    rect(blue, 39, y - 5, 5, 5 - step * 3);
+    rect(blue, 47, y - 5, 5, 2 + step * 3);
+    rect('#ff913f', 42, y - 13, 12, 3);
+    rect('#ff913f', 36, y - 15 - step, 7, 3);
+  }
+  let last = performance.now();
+  function tick(time) {
+    const dt = Math.min(.035, (time - last) / 1000);
+    last = time;
+    if (playing) {
+      const travel = Math.min(200, 112 + score * 4) * dt;
+      distance += travel;
+      const previous = obstacle;
+      obstacle -= travel;
+      height = Math.max(0, height + velocity * dt - 360 * dt * dt);
+      velocity = height ? velocity - 720 * dt : 0;
+      if (obstacle < 54 && obstacle + 14 > 37 && height < 17) {
+        crashed = true;
+        playing = false;
+        help.textContent = `本局越过 ${score} 株仙人掌，点击跑道或按空格再来一局`;
+      } else if (previous > 23 && obstacle <= 23) {
+        counter.textContent = String(++score).padStart(5, '0');
+      }
+    }
+    if (obstacle < -16) obstacle = 305 + Math.random() * 45;
+    draw(time);
+    if (playing || (!still && !crashed)) frame = requestAnimationFrame(tick);
+  }
+  function jump() {
+    if (!playing) {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      playing = true;
+      crashed = false;
+      height = 0;
+      score = 0;
+      counter.textContent = '00000';
+      obstacle = 230;
+      help.textContent = '点击跑道或按空格跳跃';
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+    if (!height) velocity = 252;
+  }
+  track.onclick = jump;
+  dialog.onkeydown = event => {
+    if (event.target === enter || !['Space','ArrowUp'].includes(event.code)) return;
+    event.preventDefault();
+    if (!event.repeat) jump();
+  };
+  function finish() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    dialog.close();
+    dialog.remove();
+    workshopCopyrightNotice();
+  }
+  dialog.oncancel = event => {
+    event.preventDefault();
+    if (!enter.disabled) finish();
+  };
+  enter.onclick = finish;
+  function showGame() {
+    dialog.showModal();
+    last = performance.now();
+    tick(last);
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/katex.min.css"><script src="vendor/katex.min.js"></script>
 <script src="vendor/dist/umd/lucide.min.js"></script>
 <script src="vendor/mathlive/mathlive.min.js"></script>
-</head>
-<body class="platform-home">
 <header>
  <a class="brand" href="#" aria-label="Matrix Atelier 首页"><div class="brand-mark">m</div><div class="brand-name">matrix atelier<span> / 矩阵工坊</span></div></a>
  <div class="header-right"><span class="local">本地运算 · 数据不上传</span><button id="themeBtn" aria-label="切换明暗主题">◐</button><button id="helpBtn">? <span class="help-text">使用指南</span></button><button id="exportBtn">↗ 导出</button></div>
@@ -3177,7 +3347,9 @@ function workshopCopyrightNotice(){
   modal.querySelector('button').onclick=()=>{try{localStorage.setItem(key,'accepted')}catch{} modal.close();modal.remove()};
   document.body.append(modal);modal.showModal();
 }
-workshopCopyrightNotice();
+const bootDialog = document.getElementById('workshopBoot');
+if (bootDialog) bootDialog.dispatchEvent(new Event('workshop-ready'));
+else workshopCopyrightNotice();
 </script>
 </body>
 </html>
