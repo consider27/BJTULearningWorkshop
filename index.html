@@ -2526,9 +2526,10 @@ function sheetResult(q, session) {
   if (!session.submitted) return null;
   const value = session.answers[q.id];
   if (q.type === 'written') return ['review', '自评', '评'];
-  if (!value?.trim()) return ['empty', '未作答', '—'];
+  if (!value?.replace(/[;\s]/g, '')) return ['empty', '未作答', '—'];
   if (q.grading === 'self' || (q.type === 'choice' && !q.answer)) return ['review', '自评', '评'];
   const correct = q.type === 'choice' ? value === q.answer : gradeBlank(q, value).correct;
+  if (typeof correct !== 'boolean') return ['review', '自评', '评'];
   return correct ? ['right', '答对', '✓'] : ['wrong', '答错', '×'];
 }
 function examNumberButtons(exam) {
