@@ -2307,6 +2307,218 @@ const calculusTopicGuides = {
   ])),
 };
 
+// 每个实验只绑定一个主题。横纵轴使用相同的单位长度，便于观察角度和距离。
+function calculusPlot([left, bottom, width]) {
+  const scale = 480 / width;
+  const right = left + width;
+  const top = bottom + width / 2;
+  const px = x => 20 + (x - left) * scale;
+  const py = y => 260 - (y - bottom) * scale;
+  const ink = 'var(--green)', contrast = 'var(--purple)', muted = 'var(--muted)';
+  let svg = '<defs><clipPath id="demoBox"><rect x="20" y="20" width="480" height="240"/></clipPath></defs><g clip-path="url(#demoBox)">';
+  function line(x1,y1,x2,y2,color=contrast,dashed=false) {
+    svg += `<line x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" stroke="${color}" stroke-width="2" ${dashed?'stroke-dasharray="6 5"':''}/>`;
+  }
+  function dot(x,y,open=false) {
+    svg += `<circle cx="${px(x)}" cy="${py(y)}" r="5" stroke="${contrast}" stroke-width="2.5" fill="${open?'var(--panel2)':contrast}"/>`;
+  }
+  function path(fn,start,end,color=ink,fill=false,steps=180) {
+    const points=[];
+    for(let i=0;i<=steps;i++) {
+      const [x,y]=fn(start+(end-start)*i/steps);
+      points.push(`${px(x).toFixed(2)},${py(y).toFixed(2)}`);
+    }
+    svg+=`<polyline points="${points.join(' ')}" stroke="${color}" stroke-width="${fill?1:2.6}" fill="${fill?color:'none'}" fill-opacity=".18" stroke-linejoin="round"/>`;
+  }
+  function curve(fn,start=left,end=right,color=ink) {path(x=>[x,fn(x)],start,end,color)}
+  function area(fn,start,end,base=()=>0) {
+    path(t=>{const x=start+(end-start)*(1-Math.abs(t-1));return [x,t<=1?fn(x):base(x)]},0,2,ink,true);
+    line(start,base(start),start,fn(start),ink);
+    line(end,base(end),end,fn(end));
+  }
+  function tangent(x,y,slope) {line(left,y+slope*(left-x),right,y+slope*(right-x));dot(x,y)}
+  function ellipse(x,y,rx,ry) {path(t=>[x+rx*Math.cos(t),y+ry*Math.sin(t)],0,2*Math.PI,contrast,true)}
+  const step=width>12?2:width>4?1:.5;
+  let labels='';
+  for(let x=Math.ceil(left/step)*step;x<=right;x+=step){
+    line(x,bottom,x,top,x===0?muted:'var(--line)');
+    if(x% (2*step)===0) labels+=`<text x="${px(x)}" y="278">${x}</text>`;
+  }
+  for(let y=Math.ceil(bottom/step)*step;y<=top;y+=step){
+    line(left,y,right,y,y===0?muted:'var(--line)');
+    if(y!==0) labels+=`<text x="12" y="${py(y)+5}">${y}</text>`;
+  }
+  const finish=()=>`${svg}</g><g fill="${muted}" font-size="15" text-anchor="middle">${labels}</g>`;
+  return {curve,line,dot,path,area,tangent,ellipse,ink,contrast,muted,finish};
+}
+
+function experiment(title, prompt, control, bounds, draw) {
+  return {title,prompt,control,bounds,draw};
+}
+const demoNumber = value => String(Number(value.toFixed(4)));
+const calculusExperiments = {
+  'c1-1': experiment('根号的边界在哪里？','移动竖线，找出 y = √(4 − x) 最右边的点。',['横坐标 x',0,6,.1,3],[-1,-.5,8],(g,x)=>{
+    g.curve(t=>Math.sqrt(Math.max(0,4-t)),-1,4);
+    g.line(x,-.5,x,3.5);
+    if(x<=4) g.dot(x,Math.sqrt(4-x));
+    return x>4?'4 − x 为负数，竖线与实数范围内的曲线没有交点。':`4 − x = ${demoNumber(4-x)}，函数值为 ${demoNumber(Math.sqrt(4-x))}。`;
+  }),
+  'c1-2': experiment('反函数把坐标对调','比较 y = x² 在非负半轴上的图像与 y = √x。虚线为 y = x。',['原函数的 x',0,2,.05,1.6],[-2,-.5,10],(g,x)=>{
+    g.curve(t=>t*t,0,2.2);g.curve(Math.sqrt,0,5,g.contrast);g.line(0,0,5,5,g.muted,true);
+    g.line(x,x*x,x*x,x,g.muted,true);g.dot(x,x*x);g.dot(x*x,x);
+    return `原函数上的点 (${x}, ${demoNumber(x*x)}) 交换坐标后得到 (${demoNumber(x*x)}, ${x})。`;
+  }),
+  'c1-3': experiment('极坐标怎样画出圆？','沿射线取半径 r = 2 cos θ。拖动角度，观察端点画出的轨迹。',['角度 θ（°）',-90,90,1,35],[-1.5,-1.25,5],(g,a)=>{
+    const point=t=>[1+Math.cos(2*t),Math.sin(2*t)];const t=a*Math.PI/180;
+    g.path(point,-Math.PI/2,t);g.line(0,0,...point(t));g.dot(...point(t));
+    return `r = ${demoNumber(2*Math.cos(t))}，端点始终满足 (x − 1)² + y² = 1。`;
+  }),
+  'c2-1': experiment('给定误差，输入要靠多近？','对 y = 2x，缩小 y = 2 周围的误差带，观察 x = 1 附近允许的范围。',['误差 ε',.1,1.5,.1,.8],[-3,0,8],(g,e)=>{
+    g.area(()=>2+e,-3,5,()=>2-e);g.curve(x=>2*x);
+    for(const sign of [-1,1])g.line(1+sign*e/2,0,1+sign*e/2,2+sign*e,g.contrast,true);
+    g.dot(1,2,true);return `取 δ = ${demoNumber(e/2)}。当 0 < |x − 1| < δ 时，|2x − 2| < ${e}。`;
+  }),
+  'c2-2': experiment('左右两边能否靠到一起？','从 ±h 接近 0，比较 |x| / x 在两边的值。',['距离 h',.02,2,.02,1],[-3,-1.5,6],(g,h)=>{
+    for(const sign of [-1,1]){g.curve(()=>sign,0,3*sign);g.dot(0,sign,true);g.dot(sign*h,sign)}
+    return `x = −${h} 时值为 −1，x = ${h} 时值为 1。两侧极限不同。`;
+  }),
+  'c2-3': experiment('小角度下，弧和竖边差多少？','单位圆上比较弧长 x 与竖直投影 sin x。角度按弧度计。',['弧度 x',.01,1.57,.01,.9],[-.8,-.2,3],(g,x)=>{
+    g.path(t=>[Math.cos(t),Math.sin(t)],0,x);g.line(0,0,Math.cos(x),Math.sin(x),g.muted);g.line(Math.cos(x),0,Math.cos(x),Math.sin(x));
+    return `sin x = ${demoNumber(Math.sin(x))}，sin x / x = ${(Math.sin(x)/x).toFixed(6)}。`;
+  }),
+  'c2-4': experiment('补上空点，函数就连续了吗？','当 x ≠ 1 时，(x² − 1)/(x − 1) = x + 1。试着给 x = 1 处补一个值。',['补入的值',0,3,.1,1],[-3,-.5,8],(g,y)=>{
+    g.curve(x=>x+1);g.dot(1,2,true);g.dot(1,y);return y===2?'函数值与极限都是 2，间断消失。':`极限是 2，但函数值为 ${y}，还相差 ${demoNumber(Math.abs(y-2))}。`;
+  }),
+  'c3-2': experiment('一阶与二阶导数各看什么？','沿 y = x³ 移动切点。过原点时，切线斜率和弯曲方向怎样变？',['切点 x',-1.2,1.2,.05,.7],[-4,-2,8],(g,x)=>{
+    g.curve(t=>t**3);g.tangent(x,x**3,3*x*x);return `一阶导数 3x² = ${demoNumber(3*x*x)}，二阶导数 6x = ${demoNumber(6*x)}。`;
+  }),
+  'c3-3': experiment('圆的切线何时竖直？','在圆 x² + y² = 4 上移动一点，比较半径与切线的方向。',['参数角（°）',0,360,1,45],[-5,-2.5,10],(g,a)=>{
+    const t=a*Math.PI/180,x=2*Math.cos(t),y=2*Math.sin(t);g.path(u=>[2*Math.cos(u),2*Math.sin(u)],0,2*Math.PI);g.line(0,0,x,y,g.muted);
+    if(a%180===0){g.line(x,-3,x,3);g.dot(x,y);return 'y = 0，切线竖直，斜率不存在。'}
+    g.tangent(x,y,-x/y);return `隐式求导得到 dy/dx = −x/y = ${demoNumber(-x/y)}。`;
+  }),
+  'c4-2': experiment('上限移动时，积分怎样变化？','从 0 积到 b，观察 y = 1 − x 在横轴两侧的带符号面积。',['上限 b',0,3,.05,1.5],[-2,-2.5,8],(g,b)=>{
+    g.curve(x=>1-x);g.area(x=>1-x,0,b);g.dot(b,1-b);return `累计积分 F(b) = ${demoNumber(b-b*b/2)}，变化率 F′(b) = ${demoNumber(1-b)}。`;
+  }),
+  'c4-3': experiment('积分常数改变了什么？','移动原函数 F(x) = sin x + C，观察 x = 0 处的切线。',['常数 C',-1,1,.1,.5],[-5,-2.5,10],(g,c)=>{
+    g.curve(x=>Math.sin(x)+c);g.tangent(0,c,1);return `F(0) = ${c}，导数始终是 cos x，原点横坐标处的斜率始终为 1。`;
+  }),
+  'c4-4': experiment('换元前后面积相同吗？','左图积 2x cos(x²)，右图积 cos u。令 u = x²，比较两块阴影。',['上限 b',.1,1.25,.05,1],[-.4,-.5,5],(g,b)=>{
+    g.area(x=>2*x*Math.cos(x*x),0,b);g.area(x=>Math.cos(x-2.5),2.5,2.5+b*b);g.line(2.5,0,2.5,1.3,g.muted);
+    return `右图从横坐标 2.5 处起算 u。上限变成 ${demoNumber(b*b)}，两边积分都是 ${demoNumber(Math.sin(b*b))}。`;
+  }),
+  'c4-5': experiment('对称区间能抵消哪一项？','将 y = x + c 在 [−1,1] 上积分，虚线标出常数项。',['常数 c',-1,1,.1,0],[-5,-2.5,10],(g,c)=>{
+    g.area(x=>x+c,-1,1);g.curve(x=>x+c);g.line(-2,c,2,c,g.muted,true);return `奇函数 x 的积分为 0，常数项贡献 2c = ${demoNumber(2*c)}。`;
+  }),
+  'c4-6': experiment('分部积分怎样拆开矩形？','在 y = x² 上取点 (b,b²)。曲线下是 ∫y dx，上方是 ∫x dy。',['宽度 b',.2,1.6,.05,1.3],[-2,-.4,7],(g,b)=>{
+    g.area(x=>x*x,0,b);g.line(0,b*b,b,b*b);g.dot(b,b*b);return `矩形面积 ${demoNumber(b**3)} = 下侧 ${demoNumber(b**3/3)} + 上侧 ${demoNumber(2*b**3/3)}（近似值）。`;
+  }),
+  'c4-7': experiment('趋近零就能收敛吗？','从 1 积到 R。比较上方的 1/x 和下方的 1/x²，观察尾部。',['截断点 R',2,10,.1,5],[-.5,-1,11],(g,r)=>{
+    g.area(x=>1/x,1,r);g.curve(x=>1/(x*x),1,r,g.contrast);return `前者 ln R = ${demoNumber(Math.log(r))}，会无限增长。后者 1 − 1/R = ${demoNumber(1-1/r)}，趋于 1。`;
+  }),
+  'c5-1': experiment('初值如何选定一条解曲线？','方程 y′ = −y 的每个解都沿短线方向前进。改变初值试试。',['初值 y(0)',-2,2,.1,1.5],[-2,-2.5,10],(g,a)=>{
+    for(let x=-2;x<=8;x++)for(let y=-2;y<=2;y++)g.line(x-.13,y+.13*y,x+.13,y-.13*y,g.muted);
+    g.curve(x=>a*Math.exp(-x));g.dot(0,a);return `y = ${a} e⁻ˣ，x = 1 时 y ≈ ${demoNumber(a/Math.E)}。`;
+  }),
+  'c5-2': experiment('两组解怎样叠加？','对 y″ + y = 0，固定初始位置 1，改变初速度。灰线表示初速度为零的解。',['初速度 v',-2,2,.1,1],[-2,-2.5,10],(g,v)=>{
+    g.curve(Math.cos,-2,8,g.muted);g.curve(x=>Math.cos(x)+v*Math.sin(x));g.dot(0,1);return `灰线为 cos x。叠加 v sin x 后振幅为 ${demoNumber(Math.hypot(1,v))}。`;
+  }),
+  'c5-3': experiment('共振时振幅为什么越来越大？','对 y″ + y = cos t，取零初值。向右延长时间，看振动如何接近虚线包络。',['时间 t',1,12,.1,8],[-6,-6.5,26],(g,t)=>{
+    const f=x=>x*Math.sin(x)/2;g.curve(f,0,t);for(const sign of [-1,1])g.line(0,0,t,sign*t/2,g.muted,true);g.dot(t,f(t));return `y = t sin t / 2 ≈ ${demoNumber(f(t))}，振幅包络为 ±${demoNumber(t/2)}。`;
+  }),
+  'c6-1': experiment('哪条切线平行于弦？','在 y = x² 上连接原点和 (b,b²)，找出斜率相同的切线。',['右端点 b',.4,2,.05,1.6],[-3,-.5,10],(g,b)=>{
+    g.curve(x=>x*x);g.line(0,0,b,b*b,g.muted);g.tangent(b/2,b*b/4,b);return `弦斜率为 ${b}。令 2ξ = ${b}，得到 ξ = ${demoNumber(b/2)}。`;
+  }),
+  'c6-2': experiment('减掉一条直线，怎样用罗尔定理？','从 x² 中减去 kx。调节 k，使辅助函数在 0 和 2 处等高。',['斜率 k',1,3,.1,1.5],[-4,-2.5,10],(g,k)=>{
+    g.curve(x=>x*x-k*x);g.dot(0,0);g.dot(2,4-2*k);g.line(0,0,2,4-2*k,g.muted,true);
+    if(k===2)g.tangent(1,-1,0);return k===2?'两端同为 0，区间内 x = 1 处切线水平。':`两端函数值相差 ${demoNumber(Math.abs(4-2*k))}，再调整斜率。`;
+  }),
+  'c6-3': experiment('零比零时比较变化率','比较 (eˣ − 1) / x 与导数之比 eˣ。虚线标出共同的极限。',['正数 x',.01,1,.01,.6],[-2,-.3,7],(g,x)=>{
+    const f=t=>Math.expm1(t)/t;g.curve(f,.001,1.5);g.curve(Math.exp,0,1.5,g.contrast);g.line(-1,1,2,1,g.muted,true);g.line(x,f(x),x,Math.exp(x));g.dot(x,f(x));
+    return `原比值为 ${demoNumber(f(x))}，导数比为 ${demoNumber(Math.exp(x))}。令 x 从右侧趋近 0，两者都趋于 1。`;
+  }),
+  'c6-4': experiment('二阶近似在哪儿更准？','用 1 + x + x²/2 近似 eˣ。竖线表示两者之差。',['取值 x',-2,1.2,.1,1],[-4,-.5,8],(g,x)=>{
+    const f=t=>1+t+t*t/2;g.curve(Math.exp);g.curve(f,-4,4,g.muted);g.line(x,f(x),x,Math.exp(x));g.dot(x,f(x));return `近似值 ${demoNumber(f(x))}，实际余项 ${demoNumber(Math.exp(x)-f(x))}。`;
+  }),
+  'c6-5': experiment('多加一项能逼近多少？','逐项展开 sin x。对比灰色正弦曲线与多项式在 x = 3 处的差距。',['非零项数',1,6,1,2],[-4,-2,8],(g,n)=>{
+    function series(x){let term=x,sum=x;for(let i=1;i<n;i++){term*=-x*x/(2*i*(2*i+1));sum+=term}return sum}
+    g.curve(Math.sin,-4,4,g.muted);g.curve(series);g.line(3,Math.sin(3),3,series(3));return `${2*n-1} 次多项式在 3 处的绝对误差为 ${Math.abs(series(3)-Math.sin(3)).toPrecision(4)}。`;
+  }),
+  'c6-6': experiment('用单调性证明 ln(1+x) ≤ x','灰色直线为 y = x。把切点向右移，比较两条曲线的增长速度。',['取值 x',0,4,.1,2],[-2,-1,10],(g,x)=>{
+    g.curve(Math.log1p,-.9,8);g.line(-1,-1,4,4,g.muted);g.tangent(x,Math.log1p(x),1/(1+x));return `差函数的导数 x/(1+x) = ${demoNumber(x/(1+x))} ≥ 0。两者的差从 0 增到 ${demoNumber(x-Math.log1p(x))}。`;
+  }),
+  'c6-7': experiment('曲线何时穿过切线？','在 y = sin x 上移动切线，看切点附近的曲线位于切线哪一侧。',['切点 x',-1.5,1.5,.05,-1],[-4,-2,8],(g,x)=>{
+    g.curve(Math.sin);g.tangent(x,Math.sin(x),Math.cos(x));return `二阶导数为 ${demoNumber(-Math.sin(x))}。`+(x===0?'在 0 两侧变号，原点是拐点。':`曲线在切点附近位于切线${x<0?'上':'下'}方。`);
+  }),
+  'c6-8': experiment('闭区间的最大值会落在哪里？','在 [−1,b] 上比较 y = x³ − 3x 的端点值和驻点值。',['右端点 b',1,2.1,.05,1.5],[-6,-3,12],(g,b)=>{
+    const f=x=>x**3-3*x;g.curve(f,-1,b);for(const x of [-1,1,b])g.dot(x,f(x));return `左端值 2，右端值 ${demoNumber(f(b))}。最大值 ${demoNumber(Math.max(2,f(b)))}，最小值 −2。`;
+  }),
+  'c6-9': experiment('斜渐近线与曲线相差多少？','比较 y = x/3 + 1/x 和虚线 y = x/3。',['横坐标 x',.4,6,.1,2],[-6,-3.5,14],(g,x)=>{
+    const f=t=>t/3+1/t;g.curve(f,-6,-.2);g.curve(f,.2,8);g.line(-6,-2,8,8/3,g.muted,true);g.line(x,x/3,x,f(x));g.dot(x,f(x));return `竖直距离为 1/x = ${demoNumber(1/x)}，x 越大，距离越小。`;
+  }),
+  'c6-10': experiment('牛顿法怎样一步步逼近 √2？','从 3 开始，取 y = x² − 2 的切线与横轴的交点作为下一次估计。',['迭代次数',1,5,1,1],[-6,-2.5,20],(g,n)=>{
+    g.curve(x=>x*x-2,0,4);let x=3;
+    for(let i=0;i<n;i++){const next=(x+2/x)/2;g.line(x,0,x,x*x-2,g.muted,true);g.line(x,x*x-2,next,0);g.dot(next,0);x=next}
+    return `第 ${n} 次估计为 ${x.toFixed(10)}，绝对误差约 ${Math.abs(x-Math.SQRT2).toExponential(2)}。`;
+  }),
+  'c7-1': experiment('细杆每一段都一样重吗？','细杆的线密度为 1 + x 克/米。移动宽 0.2 米的一小段，阴影表示这段的质量。',['左端位置',0,2.8,.1,1],[-3,-.5,10],(g,x)=>{
+    g.curve(t=>1+t,0,3);g.area(t=>1+t,x,x+.2);return `按左端密度估算为 ${demoNumber(.2*(1+x))} 克，精确质量为 ${demoNumber(.2*(1.1+x))} 克。`;
+  }),
+  'c7-2': experiment('两条曲线间的竖条有多高？','上边界 y = 2x，下边界 y = x²。找到竖条最长的位置。',['横坐标 x',0,2,.05,1],[-3,-.5,10],(g,x)=>{
+    g.area(t=>2*t,0,2,t=>t*t);g.curve(t=>t*t,0,2);g.line(x,x*x,x,2*x);g.dot(x,x*x);g.dot(x,2*x);return `条高 2x − x² = ${demoNumber(2*x-x*x)}，积分范围为 0 到 2。`;
+  }),
+  'c7-3': experiment('极角扫过多少面积？','半径为 2 的圆，沿逆时针方向扫过扇形。观察半圈和整圈的面积。',['扫过角度（°）',0,360,5,120],[-5,-2.5,10],(g,a)=>{
+    const t=a*Math.PI/180;g.path(u=>[2*Math.cos(u),2*Math.sin(u)],0,2*Math.PI,g.muted);
+    g.path(u=>u===0||u===1?[0,0]:[2*Math.cos(t*(u*182-1)/180),2*Math.sin(t*(u*182-1)/180)],0,1,g.ink,true,182);
+    return `θ = ${demoNumber(t)} 弧度，扇形面积 r²θ/2 ≈ ${demoNumber(2*t)}。`;
+  }),
+  'c7-4': experiment('圆环截面为什么要减去中间的孔？','将 y = √x 与 y = x/2 之间的区域绕横轴旋转。椭圆表示侧看时的截面。',['截面位置 x',0,4,.1,2],[-3,-2.5,10],(g,x)=>{
+    for(const sign of [1,-1]){g.curve(t=>sign*Math.sqrt(t),0,4);g.curve(t=>sign*t/2,0,4,g.muted)}
+    g.ellipse(x,0,.16*Math.sqrt(x),Math.sqrt(x));g.ellipse(x,0,.08*x,x/2);return `外半径 √x，内半径 x/2。圆环面积 π(x − x²/4) ≈ ${demoNumber(Math.PI*x*(1-x/4))}。`;
+  }),
+  'c7-5': experiment('柱壳半径变大，体积一定增加吗？','把 y = 2 − x 下方的三角形绕纵轴旋转，观察薄壳的高度和周长。',['半径 r',0,2,.05,.8],[-4,-.8,8],(g,r)=>{
+    const h=2-r;g.line(-2,0,0,2,g.ink);g.line(0,2,2,0,g.ink);for(const x of [-r,r])g.line(x,0,x,h);for(const y of [0,h])g.ellipse(0,y,r,.16*r);
+    return `高度 ${demoNumber(h)}，周长 ${demoNumber(2*Math.PI*r)}。每单位厚度的体积为 ${demoNumber(2*Math.PI*r*h)}。`;
+  }),
+  'c7-6': experiment('折线怎样逼近弧长？','将半径为 2 的半圆等分，用弦长之和估计弧长。',['分段数 n',1,32,1,4],[-3,-.5,6],(g,n)=>{
+    const point=t=>[2*Math.cos(t),2*Math.sin(t)];g.path(point,0,Math.PI);g.path(point,0,Math.PI,g.contrast,false,n);
+    const length=4*n*Math.sin(Math.PI/(2*n));return `折线长 ${demoNumber(length)}，准确弧长 2π，少算了 ${demoNumber(2*Math.PI-length)}。`;
+  }),
+  'c7-7': experiment('旋转一段斜线能得到多大侧面积？','将 y = x 从 0 到 b 的线段绕横轴旋转，比较母线长与底面半径。',['底面半径 b',.1,2,.1,1.4],[-4,-2.5,10],(g,b)=>{
+    g.line(0,0,b,b,g.ink);g.line(0,0,b,-b,g.ink);g.ellipse(b,0,.22*b,b);g.line(b,0,b,b,g.muted,true);
+    return `母线长 √2 b ≈ ${demoNumber(Math.SQRT2*b)}，圆锥侧面积 π√2 b² ≈ ${demoNumber(Math.PI*Math.SQRT2*b*b)}。`;
+  }),
+  'c7-8': experiment('拉伸弹簧需要做多少功？','弹力大小 F = 2x 牛顿。横轴是伸长量（米），阴影表示缓慢拉伸时外力做的功。',['伸长量 x',0,2,.05,1],[-3,-.5,10],(g,x)=>{
+    g.curve(t=>2*t,0,2);g.area(t=>2*t,0,x);g.dot(x,2*x);return `末端拉力 ${demoNumber(2*x)} 牛顿，平均拉力 ${x} 牛顿，做功 ${demoNumber(x*x)} 焦耳。`;
+  }),
+  'c7-9': experiment('换一条旋转轴，半径怎么改？','固定矩形 0 ≤ x ≤ 2，1 ≤ y ≤ 2。让水平旋转轴 y = a 从下方移到上方，观察截面何时变成实心。',['轴高 a',0,3,.1,.5],[-3,-.5,8],(g,a)=>{
+    g.area(()=>2,0,2,()=>1);g.line(-3,a,5,a,g.contrast,true);g.line(1,1,1,2);g.dot(1,a);
+    const outer=Math.max(Math.abs(2-a),Math.abs(1-a)),inner=Math.max(0,1-a,a-2);
+    return `外半径 ${demoNumber(outer)}，内半径 ${demoNumber(inner)}。${inner===0?'圆盘':'圆环'}沿宽度 2 积累，体积为 ${demoNumber(2*Math.PI*(outer**2-inner**2))}。`;
+  })
+};
+
+function experimentMarkup(demo) {
+  const [label,min,max,step,value]=demo.control;
+  return `<section class="calc-demo"><h3>图解：${demo.title}</h3><p>${demo.prompt}</p>
+    <label class="calc-demo-control"><span>${label}</span><input id="calculusDemoSlider" type="range" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${label}"><output id="calculusDemoValue"></output></label>
+    <svg id="calculusDemoGraph" viewBox="0 0 520 284" role="img" aria-label="${demo.title}"></svg>
+    <p id="calculusDemoResult" aria-live="polite"></p></section>`;
+}
+function bindExperiment(demo, slider) {
+  const graph=document.getElementById('calculusDemoGraph');
+  const result=document.getElementById('calculusDemoResult');
+  const value=document.getElementById('calculusDemoValue');
+  function draw() {
+    const plot=calculusPlot(demo.bounds);
+    value.value=slider.value;
+    result.textContent=demo.draw(plot,slider.valueAsNumber);
+    graph.innerHTML=plot.finish();
+  }
+  slider.oninput=draw;
+  draw();
+}
+
 function calculusEscape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function calculusText(s){return String(s??'').split(/(\$[^$]+\$)/g).map(part=>{if(!part.startsWith('$')||!part.endsWith('$'))return calculusEscape(part);const tex=part.slice(1,-1);try{return katex.renderToString(tex,{throwOnError:true,strict:false})}catch{return `<span class="calc-math-error">公式待核对：${calculusEscape(tex)}</span>`}}).join('')}
 
@@ -2323,10 +2535,17 @@ function calculusItem(item){const [type,...x]=item;
  return `<p>${calculusText(x.map(v=>typeof v==='string'?v:JSON.stringify(v)).join(' '))}</p>`;
 }
 function calculusQuestionMarkup(ch){const list=calculusData.questions.filter(q=>q.ch===ch),idx=Math.min(calculusState.qIndex[ch]||0,list.length-1),q=list[idx],r=calculusState.records[q.code]||{},n=q.new;return `<section class="practice-card"><div class="practice-heading"><h3>原资料练习 · 题 ${q.code} ${calculusText(q.title)}</h3><span>${q.level} · 本章 ${idx+1}/${list.length}</span></div><select id="calculusQuestionSelect" aria-label="选择微积分原题">${list.map((x,i)=>`<option value="${i}" ${i===idx?'selected':''}>题 ${x.code} ${calculusEscape(x.title)} ${calculusState.records[x.code]?.status==='independent'?'✓':''}</option>`).join('')}</select><p class="practice-question">${calculusText(q.q)}</p><p class="muted small">来源：${calculusText(q.source)}</p><label class="calc-answer-label">先写你的想法与计算过程<textarea id="calculusDraft" rows="5" placeholder="先写方法和条件，再写计算过程。">${calculusEscape(r.draft||'')}</textarea></label><p class="muted small">此区保存草稿。证明、作图及开放题请对照解析自评，不自动判分。</p><div class="calc-solution"><h4>逐步解析 · 先独立作答，再向下对照</h4>${n?`<p><strong>为什么选此法：</strong>${calculusText(n.method)}</p><ol class="step-list">${n.steps.map(s=>`<li>${calculusText(s[0])}<div class="calc-equation">${calculusText('$'+s[1]+'$')}</div></li>`).join('')}</ol><p><strong>结论：</strong>${calculusText(n.answer)}</p><p><strong>特别检查：</strong>${calculusText(n.note)}</p>`:`<ol class="step-list">${q.old_sol.map(s=>`<li>${calculusText(s)}</li>`).join('')}</ol>`}</div><div class="course-actions"><button data-calculus-status="independent">${r.status==='independent'?'✓ ':''}独立完成</button><button data-calculus-status="assisted">${r.status==='assisted'?'✓ ':''}对照后理解</button><button data-calculus-status="retry">${r.status==='retry'?'✓ ':''}需要重做</button><button id="calculusNextQuestion" ${idx===list.length-1?'disabled':''}>下一题 →</button></div><p id="calculusSaved" role="status"></p></section>`}
-function calculusDemo(page){const ch=page.ch;if(page.id==='c6-11')return calculusSketchDemo();if(![2,3,4,6,7].includes(ch))return '';const integral=[4,7].includes(ch);return `<section class="calc-demo"><h3>${integral?'图解：用矩形估算曲线下的面积':'图解：两点靠近时，连线的斜率怎么变？'}</h3><p>${integral?'把 0 到 1 这段等分。每个矩形的左上角都落在曲线 y = x² 上。份数越多，漏掉的面积越小。':'在曲线 y = x² 上，固定第一个点 (1, 1)。第二个点向右隔了 h 个单位。把 h 调小，观察两点连线（割线）的斜率。'}</p><input id="calculusDemoSlider" aria-label="${integral?'矩形数量':'两点间的水平距离'}" type="range" min="${integral?2:1}" max="${integral?60:100}" value="${integral?8:50}"><svg id="calculusDemoGraph" viewBox="0 0 500 240" role="img" aria-label="动态函数图"></svg><p id="calculusDemoResult" aria-live="polite"></p></section>`}
+function calculusDemo(page){
+  const demo = calculusExperiments[page.id];
+  if (demo) return experimentMarkup(demo);
+  if(page.id==='c6-11')return calculusSketchDemo();if (!['c3-1','c4-1'].includes(page.id)) return '';
+  const integral = page.id === 'c4-1';
+  return `<section class="calc-demo"><h3>${integral?'图解：用矩形估算曲线下的面积':'图解：两点靠近时，连线的斜率怎么变？'}</h3><p>${integral?'把 0 到 1 这段等分。每个矩形的左上角都落在曲线 y = x² 上。份数越多，漏掉的面积越小。':'在曲线 y = x² 上，固定第一个点 (1, 1)。第二个点向右隔了 h 个单位。把 h 调小，观察两点连线（割线）的斜率。'}</p><input id="calculusDemoSlider" aria-label="${integral?'矩形数量':'两点间的水平距离'}" type="range" min="${integral?2:1}" max="${integral?60:100}" value="${integral?8:50}"><svg id="calculusDemoGraph" viewBox="0 0 500 240" role="img" aria-label="动态函数图"></svg><p id="calculusDemoResult" aria-live="polite"></p></section>`}
 function calculusSketchDemo(){return `<section class="calc-demo calc-sketch-demo"><h3>描图实验：参数 a 改变后，关键点怎样移动？</h3><p>${calculusText('固定讨论 $f(x)=\\dfrac{a(x+1)}{x^2}-2$，其中 $a>0$。拖动滑块，观察极小值点和拐点怎样随 $a$ 移动。')}</p><label class="calc-demo-control"><span>${calculusText('参数 $a$')}</span><input id="calculusDemoSlider" aria-label="参数 a" type="range" min="1" max="8" step="1" value="4"><output id="calculusDemoValue">4</output></label><div class="sketch-layout"><svg id="calculusDemoGraph" viewBox="0 0 560 320" role="img" aria-label="有理函数 f(x) 随参数变化的动态图像"></svg><div class="sketch-facts" id="calculusDemoResult" aria-live="polite"></div></div><p class="muted small">${calculusText('虚线是渐近线；圆点是极小值点，菱形是拐点。改变 $a$ 时，水平渐近线 $y=-2$ 和铅直渐近线 $x=0$ 保持不变。')}</p></section>`}
 function bindCalculusSketchDemo(el){const draw=()=>{const a=+el.value,W=560,H=320,L=48,R=18,T=18,B=36,xmin=-8,xmax=8,ymin=-6,ymax=4,px=x=>L+(x-xmin)/(xmax-xmin)*(W-L-R),py=y=>T+(ymax-y)/(ymax-ymin)*(H-T-B);let s=`<defs><clipPath id="sketchClip"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath></defs>`;for(let x=-8;x<=8;x+=2)s+=`<path d="M${px(x)} ${T}V${H-B}" stroke="currentColor" stroke-opacity=".08"/><text x="${px(x)}" y="${H-14}" text-anchor="middle" font-size="10" fill="currentColor">${x}</text>`;for(let y=-6;y<=4;y+=2)s+=`<path d="M${L} ${py(y)}H${W-R}" stroke="currentColor" stroke-opacity=".08"/><text x="${L-9}" y="${py(y)+3}" text-anchor="end" font-size="10" fill="currentColor">${y}</text>`;s+=`<path d="M${L} ${py(0)}H${W-R}M${px(0)} ${T}V${H-B}" stroke="currentColor" stroke-width="1.2"/><path d="M${px(0)} ${py(-2)}H${W-R}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="7 5"/><path d="M${px(0)} ${T}V${H-B}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="7 5"/>`;let d='';for(const [from,to] of [[-8,-.06],[.06,8]]){for(let i=0;i<=160;i++){const x=from+(to-from)*i/160,y=a*(x+1)/(x*x)-2;d+=(i?'L':'M')+px(x).toFixed(1)+' '+py(y).toFixed(1)}}s+=`<path d="${d}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round" clip-path="url(#sketchClip)"/><circle cx="${px(-2)}" cy="${py(-2-a/4)}" r="5" fill="var(--green)"/><path d="M${px(-3)} ${py(-2-2*a/9)-5}l5 5-5 5-5-5z" fill="var(--cyan)" stroke="var(--cyan)"/><circle cx="${px(-1)}" cy="${py(0)}" r="4" fill="currentColor"/>`;document.getElementById('calculusDemoValue').textContent=a;document.getElementById('calculusDemoGraph').innerHTML=s;document.getElementById('calculusDemoResult').innerHTML=`<div><span>极小值点</span><strong>${calculusText('$(-2,-2-\\frac a4)$')}</strong><small>${calculusText('$a='+a+'$ 时为 $(-2,'+(-2-a/4).toFixed(2)+')$')}</small></div><div><span>拐点</span><strong>${calculusText('$(-3,-2-\\frac{2a}9)$')}</strong><small>${calculusText('$a='+a+'$ 时为 $(-3,'+(-2-2*a/9).toFixed(2)+')$')}</small></div><div><span>渐近线</span><strong>${calculusText('$x=0,\\qquad y=-2$')}</strong><small>${calculusText('不随 $a$ 改变')}</small></div>`};el.oninput=draw;draw()}
-function bindCalculusDemo(page){const ch=page.ch;const el=document.getElementById('calculusDemoSlider');if(!el)return;if(page.id==='c6-11'){bindCalculusSketchDemo(el);return;}const draw=()=>{const integral=[4,7].includes(ch),n=+el.value,h=n/100,x=v=>35+v*210,y=v=>210-v*42;let shapes=`<path d="M35 15V210H480" stroke="currentColor" fill="none"/>`;let path='';for(let i=0;i<=200;i++){const t=i/100;path+=(i?'L':'M')+x(t)+','+y(t*t)}shapes+=`<path d="${path}" stroke="var(--green)" fill="none" stroke-width="3"/>`;if(integral){let sum=0;for(let i=0;i<n;i++){const t=i/n,v=t*t;sum+=v/n;shapes+=`<rect x="${x(t)}" y="${y(v)}" width="${210/n}" height="${v*42}" fill="var(--cyan)" fill-opacity=".3" stroke="var(--cyan)"/>`}document.getElementById('calculusDemoResult').textContent=`${n} 个矩形的总面积约为 ${sum.toFixed(5)}，曲线下的准确面积为 1/3。`;}else{const slope=2+h;shapes+=`<path d="M${x(.3)},${y(1+slope*(.3-1))}L${x(2)},${y(1+slope)}" stroke="var(--cyan)"/><circle cx="${x(1)}" cy="${y(1)}" r="5" fill="var(--green)"/><circle cx="${x(1+h)}" cy="${y((1+h)**2)}" r="5" fill="var(--cyan)"/>`;document.getElementById('calculusDemoResult').textContent=`h=${h.toFixed(2)}，割线斜率=2+h=${slope.toFixed(2)}；切线斜率为 2。`;}document.getElementById('calculusDemoGraph').innerHTML=shapes;};el.oninput=draw;draw()}
+function bindCalculusDemo(page){const ch=page.ch;const el=document.getElementById('calculusDemoSlider');if(!el)return;
+  if (calculusExperiments[page.id]) return bindExperiment(calculusExperiments[page.id], el);
+  if(page.id==='c6-11'){bindCalculusSketchDemo(el);return;}const draw=()=>{const integral=[4,7].includes(ch),n=+el.value,h=n/100,x=v=>35+v*210,y=v=>210-v*42;let shapes=`<path d="M35 15V210H480" stroke="currentColor" fill="none"/>`;let path='';for(let i=0;i<=200;i++){const t=i/100;path+=(i?'L':'M')+x(t)+','+y(t*t)}shapes+=`<path d="${path}" stroke="var(--green)" fill="none" stroke-width="3"/>`;if(integral){let sum=0;for(let i=0;i<n;i++){const t=i/n,v=t*t;sum+=v/n;shapes+=`<rect x="${x(t)}" y="${y(v)}" width="${210/n}" height="${v*42}" fill="var(--cyan)" fill-opacity=".3" stroke="var(--cyan)"/>`}document.getElementById('calculusDemoResult').textContent=`${n} 个矩形的总面积约为 ${sum.toFixed(5)}，曲线下的准确面积为 1/3。`;}else{const slope=2+h;shapes+=`<path d="M${x(.3)},${y(1+slope*(.3-1))}L${x(2)},${y(1+slope)}" stroke="var(--cyan)"/><circle cx="${x(1)}" cy="${y(1)}" r="5" fill="var(--green)"/><circle cx="${x(1+h)}" cy="${y((1+h)**2)}" r="5" fill="var(--cyan)"/>`;document.getElementById('calculusDemoResult').textContent=`h=${h.toFixed(2)}，割线斜率=2+h=${slope.toFixed(2)}；切线斜率为 2。`;}document.getElementById('calculusDemoGraph').innerHTML=shapes;};el.oninput=draw;draw()}
 function renderCalculus(){const p=calculusData.pages.find(x=>x.id===calculusState.topic)||calculusData.pages[0],i=calculusData.pages.indexOf(p),g=calculusTopicGuides[p.id];document.getElementById('calculusTitle').textContent='微积分';document.getElementById('calculusProgress').textContent=`已学完 ${calculusState.done.length}/${calculusData.pages.length} 个主题`;document.getElementById('calculusNav').innerHTML=calculusTitles.map((t,ch)=>`<div class="course-chapter"><button class="${ch+1===p.ch?'active':''}" data-calculus-topic="${calculusData.pages.find(x=>x.ch===ch+1).id}">${ch+1} · ${t}</button><div class="course-lessons">${calculusData.pages.filter(x=>x.ch===ch+1).map(x=>`<button data-calculus-topic="${x.id}" class="${p.id===x.id?'active':''}">${calculusEscape(x.title)}</button>`).join('')}</div></div>`).join('');document.getElementById('calculusMobileNav').innerHTML=calculusData.pages.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.ch} · ${calculusEscape(x.title)}</option>`).join('');
  renderCalculusLesson(p, i, g);
  bindCheckpoint(calculusOverlay, g.check, calculusText);
@@ -2341,8 +2560,6 @@ const calcStyle=document.createElement('style');calcStyle.textContent=`.calculus
 function renderCalculusLesson(p, i, guide) {
  const previous = calculusData.pages[i-1];
  const demo = calculusDemo(p);
- const related = ['c3-1','c4-1','c4-2','c7-4','c7-5'].includes(p.id);
- const diagram = related || !demo ? demo : demo.replace('图解：', '本章图解：');
  document.getElementById('calculusContent').innerHTML = `<article class="lesson-card">
    ${lessonHero('∫', `第 ${p.ch} 章 · ${calculusTitles[p.ch-1]}`, p.title, '', [`主题 ${i+1} / ${calculusData.pages.length}`, calculusState.done.includes(p.id) ? '已完成' : '学习中'])}
    ${previous ? `<nav class="lesson-review" aria-label="相关主题"><button id="calculusPrerequisite">← 回顾：${calculusEscape(previous.title)}</button></nav>` : ''}
@@ -2353,12 +2570,12 @@ function renderCalculusLesson(p, i, guide) {
      <div class="beginner-takeaway"><strong>下次遇到这类题</strong><p>${calculusText(guide.takeaway)}</p></div>
    </section>
    ${checkpointMarkup(guide.check,i+1,true)}
-   ${related ? diagram : ''}
+   ${demo}
    <section class="calc-source"><h3>知识清单：${calculusEscape(p.title)}</h3>
      <p class="reading-note"><strong>对照资料看：</strong>${calculusText(calculusReadingNotes[p.id] || p.intro)}</p>
      ${p.items.map(calculusItem).join('')}
    </section>
-   ${related ? '' : diagram}
+   
    ${calculusQuestionMarkup(p.ch)}
    <div class="course-actions">
      <button id="calculusPrevious" ${i===0?'disabled':''}>← 上一主题</button>
