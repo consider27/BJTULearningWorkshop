@@ -277,113 +277,6 @@ for (const id of ['courseClose', 'calculusClose', 'cClose']) {
   document.getElementById(id).onclick = () => { hideWorkshopViews(); showPlatformHome(); };
 }
 
-// Append new papers to keep published links stable across catalog updates.
-const examPageIds = [
-  "algebra-2023-final",
-  "algebra-2022-final",
-  "algebra-2020-final",
-  "algebra-2019-final",
-  "algebra-2018-final",
-  "algebra-2017-final",
-  "algebra-2016-final",
-  "algebra-2024-monthly2",
-  "algebra-2023-monthly2",
-  "algebra-2022-monthly2",
-  "algebra-2021-monthly2",
-  "algebra-2020-monthly2",
-  "algebra-2019-monthly2",
-  "algebra-2018-monthly2",
-  "algebra-2017-monthly2",
-  "cpp-2016-5",
-  "cpp-2014-2",
-  "cpp-2013-1",
-  "cpp-2006-0",
-  "cpp-0-56",
-  "xigai-2025-33",
-  "xigai-2024-30",
-  "xigai-2024-32",
-  "xigai-2023-28",
-  "signal-2023-21",
-  "physics1-2023-final",
-  "physics1-2022-final",
-  "physics1-2021-final",
-  "physics1-2020-final",
-  "physics1-2019-final",
-  "physics1-2018-final",
-  "physics1-2024-midterm",
-  "physics1-2023-midterm",
-  "physics1-2022-midterm",
-  "physics1-2020-midterm",
-  "physics1-2018-midterm",
-  "physics1-2017-midterm",
-  "phy2-2024-54",
-  "phy2-2022-16",
-  "phy2-2021-14",
-  "phy2-2020-9",
-  "phy2-2016-7",
-  "calculus1-2023-final",
-  "calculus1-2022-final",
-  "calculus1-2021-final",
-  "calculus1-2020-final",
-  "calculus1-2019-final",
-  "calculus1-2018-final",
-  "calculus1-2017-final",
-  "calculus1-2016-final",
-  "calculus1-2023-monthly1",
-  "calculus1-2022-monthly1",
-  "calculus1-2021-monthly1",
-  "calculus1-2020-monthly1",
-  "calculus1-2019-monthly1",
-  "calculus1-2018-monthly1",
-  "calculus1-2017-monthly1",
-  "calculus1-2016-monthly1",
-  "calculus1-2015-monthly1",
-  "calculus1-2014-monthly1",
-  "calculus1-2013-monthly1",
-  "calculus1-2024-monthly2",
-  "calculus1-2023-monthly2",
-  "calculus1-2022-monthly2",
-  "calculus1-2021-monthly2",
-  "calculus1-2020-monthly2",
-  "calculus1-2019-monthly2",
-  "calculus1-2018-monthly2",
-  "calculus1-2017-monthly2",
-  "calculus2-2023-final",
-  "calculus2-2020-final",
-  "calculus2-2019-final",
-  "calculus2-2018-final",
-  "calculus2-2017-final",
-  "calculus2-2016-final",
-  "calculus2-2015-final",
-  "calculus2-2014-final",
-  "calculus2-2021-midterm",
-  "calculus2-2024-monthly1",
-  "calculus2-2022-monthly1",
-  "calculus2-2020-monthly1",
-  "calculus2-2018-monthly1",
-  "calculus2-2017-monthly1",
-  "calculus2-2016-monthly1",
-  "calculus2-2023-monthly2",
-  "calculus2-2022-monthly2",
-  "calculus2-2020-monthly2",
-  "calculus2-2018-monthly2",
-  "calculus2-2017-monthly2",
-  "calculus2-2016-monthly2",
-  "probability-2024-final",
-  "probability-2023-final",
-  "probability-2021-final",
-  "probability-2020-final",
-  "probability-2019-final",
-  "asm-2023-18",
-  "arch-2024-24",
-  "arch-2024-25",
-  "arch-2023-19",
-  "arch-2022-15",
-  "arch-2021-12",
-  "comm-2024-11",
-  "comm-2023-10"
-];
-
 const paperNumbers = new Map(examPageIds.map((id, i) => [id, String(i + 1).padStart(3, '0')]));
 let examPath = '#/exams';
 
@@ -420,10 +313,10 @@ renderExamPaper = function() {
   }
   const number = paperNumbers.get(exam.p.id);
   const ordinal = exam.qs.slice(0, exam.session.index + 1).filter(q => !sectionHeadingOnly(q)).length;
-  const prefix = `#/exams/${number}/${exam.mode}/`;
+  const path = `#/exams/${number}/${exam.mode}`;
   const label = `${number} · ${exam.p.subject} · 第 ${ordinal} 题`;
   $('examView').querySelector('.exam-heading h1').prepend(`${number} · `);
-  setExamPath(prefix + ordinal, label, location.hash.startsWith(prefix));
+  setExamPath(path, label, location.hash.startsWith(path + '/'));
 };
 
 function restoreExamPath(hash) {
@@ -438,14 +331,17 @@ function restoreExamPath(hash) {
     return true;
   }
   const mode = match[2] === 'mock' ? 'mock' : 'practice';
-  examPath = hash;
+  const canonical = `#/exams/${match[1]}/${mode}`;
+  examPath = canonical;
+  if (hash !== canonical) window.history.replaceState(null, '', canonical);
   withExamPapers([paper.id], () => {
-    if (location.hash !== hash || examOverlay.hidden || examPath !== hash) return;
+    if (location.hash !== canonical || examOverlay.hidden || examPath !== canonical) return;
     const questions = examQuestions[paper.id];
     const target = questions.filter(q => !sectionHeadingOnly(q))[Number(match[3] || 1) - 1];
     const key = `${paper.id}:${mode}`;
     const session = examState.sessions[key] ||= {answers:{}, flags:{}, elapsed:0, submitted:false};
-    session.index = target ? questions.indexOf(target) : 0;
+    if (match[3]) session.index = target ? questions.indexOf(target) : 0;
+    else if (!questions[session.index]) session.index = 0;
     startExam(paper.id, mode);
   });
   return true;
