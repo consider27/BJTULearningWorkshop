@@ -137,7 +137,7 @@ function renderChapterNavigation(subject) {
     for (const id of section.topics) {
       const topic = chapter.lessons.find(page => page.id === id);
       const button = document.createElement('button');
-      button.textContent = (calculusState.done.includes(id) ? '✓ ' : '') + topic.title.split('：')[0];
+      button.textContent = (calculusState.done.includes(id) ? '✓ ' : '') + topic.title.replace(/^\d+\.\d+ /, '').split('：')[0];
       if (id === current.key) button.setAttribute('aria-current', 'page');
       button.onclick = () => go(`lesson/${id}`);
       partNav.append(button);
@@ -277,9 +277,184 @@ for (const id of ['courseClose', 'calculusClose', 'cClose']) {
   document.getElementById(id).onclick = () => { hideWorkshopViews(); showPlatformHome(); };
 }
 
+// Append new papers to keep published links stable across catalog updates.
+const examPageIds = [
+  "algebra-2023-final",
+  "algebra-2022-final",
+  "algebra-2020-final",
+  "algebra-2019-final",
+  "algebra-2018-final",
+  "algebra-2017-final",
+  "algebra-2016-final",
+  "algebra-2024-monthly2",
+  "algebra-2023-monthly2",
+  "algebra-2022-monthly2",
+  "algebra-2021-monthly2",
+  "algebra-2020-monthly2",
+  "algebra-2019-monthly2",
+  "algebra-2018-monthly2",
+  "algebra-2017-monthly2",
+  "cpp-2016-5",
+  "cpp-2014-2",
+  "cpp-2013-1",
+  "cpp-2006-0",
+  "cpp-0-56",
+  "xigai-2025-33",
+  "xigai-2024-30",
+  "xigai-2024-32",
+  "xigai-2023-28",
+  "signal-2023-21",
+  "physics1-2023-final",
+  "physics1-2022-final",
+  "physics1-2021-final",
+  "physics1-2020-final",
+  "physics1-2019-final",
+  "physics1-2018-final",
+  "physics1-2024-midterm",
+  "physics1-2023-midterm",
+  "physics1-2022-midterm",
+  "physics1-2020-midterm",
+  "physics1-2018-midterm",
+  "physics1-2017-midterm",
+  "phy2-2024-54",
+  "phy2-2022-16",
+  "phy2-2021-14",
+  "phy2-2020-9",
+  "phy2-2016-7",
+  "calculus1-2023-final",
+  "calculus1-2022-final",
+  "calculus1-2021-final",
+  "calculus1-2020-final",
+  "calculus1-2019-final",
+  "calculus1-2018-final",
+  "calculus1-2017-final",
+  "calculus1-2016-final",
+  "calculus1-2023-monthly1",
+  "calculus1-2022-monthly1",
+  "calculus1-2021-monthly1",
+  "calculus1-2020-monthly1",
+  "calculus1-2019-monthly1",
+  "calculus1-2018-monthly1",
+  "calculus1-2017-monthly1",
+  "calculus1-2016-monthly1",
+  "calculus1-2015-monthly1",
+  "calculus1-2014-monthly1",
+  "calculus1-2013-monthly1",
+  "calculus1-2024-monthly2",
+  "calculus1-2023-monthly2",
+  "calculus1-2022-monthly2",
+  "calculus1-2021-monthly2",
+  "calculus1-2020-monthly2",
+  "calculus1-2019-monthly2",
+  "calculus1-2018-monthly2",
+  "calculus1-2017-monthly2",
+  "calculus2-2023-final",
+  "calculus2-2020-final",
+  "calculus2-2019-final",
+  "calculus2-2018-final",
+  "calculus2-2017-final",
+  "calculus2-2016-final",
+  "calculus2-2015-final",
+  "calculus2-2014-final",
+  "calculus2-2021-midterm",
+  "calculus2-2024-monthly1",
+  "calculus2-2022-monthly1",
+  "calculus2-2020-monthly1",
+  "calculus2-2018-monthly1",
+  "calculus2-2017-monthly1",
+  "calculus2-2016-monthly1",
+  "calculus2-2023-monthly2",
+  "calculus2-2022-monthly2",
+  "calculus2-2020-monthly2",
+  "calculus2-2018-monthly2",
+  "calculus2-2017-monthly2",
+  "calculus2-2016-monthly2",
+  "probability-2024-final",
+  "probability-2023-final",
+  "probability-2021-final",
+  "probability-2020-final",
+  "probability-2019-final",
+  "asm-2023-18",
+  "arch-2024-24",
+  "arch-2024-25",
+  "arch-2023-19",
+  "arch-2022-15",
+  "arch-2021-12",
+  "comm-2024-11",
+  "comm-2023-10"
+];
+
+const paperNumbers = new Map(examPageIds.map((id, i) => [id, String(i + 1).padStart(3, '0')]));
+let examPath = '#/exams';
+
+function setExamPath(path, title, replace = false) {
+  examPath = path;
+  if (examOverlay.hidden) return;
+  document.title = `${title} · 学习工坊`;
+  if (location.hash !== path && !restoringWorkshopPage) {
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', path);
+  }
+}
+
+const showExamDirectory = renderExamLibrary;
+renderExamLibrary = function() {
+  showExamDirectory();
+  setExamPath('#/exams', '真题刷题');
+};
+
+const showNumberedReference = openExamReference;
+openExamReference = function(paper) {
+  showNumberedReference(paper);
+  const number = paperNumbers.get(paper.id);
+  $('examView').querySelector('h1').prepend(`${number} · `);
+  setExamPath(`#/exams/${number}/reference`, `${number} · ${paper.subject} · 参考资料`);
+};
+
+const showNumberedQuestion = renderExamPaper;
+renderExamPaper = function() {
+  showNumberedQuestion();
+  const exam = activeExam;
+  if (exam.retry || exam.key !== `${exam.p.id}:${exam.mode}`) {
+    setExamPath('#/exams', '真题刷题');
+    return;
+  }
+  const number = paperNumbers.get(exam.p.id);
+  const ordinal = exam.qs.slice(0, exam.session.index + 1).filter(q => !sectionHeadingOnly(q)).length;
+  const prefix = `#/exams/${number}/${exam.mode}/`;
+  const label = `${number} · ${exam.p.subject} · 第 ${ordinal} 题`;
+  $('examView').querySelector('.exam-heading h1').prepend(`${number} · `);
+  setExamPath(prefix + ordinal, label, location.hash.startsWith(prefix));
+};
+
+function restoreExamPath(hash) {
+  const match = /^#\/exams\/(\d{3})(?:\/(practice|mock|reference)(?:\/([1-9]\d*))?)?$/.exec(hash);
+  if (!match) return false;
+  const paper = examCatalog.find(p => p.id === examPageIds[Number(match[1]) - 1]);
+  if (!paper) return false;
+  selectedPaper = paper;
+  openExamLibrary();
+  if (paper.referenceOnly) {
+    openExamReference(paper);
+    return true;
+  }
+  const mode = match[2] === 'mock' ? 'mock' : 'practice';
+  examPath = hash;
+  withExamPapers([paper.id], () => {
+    if (location.hash !== hash || examOverlay.hidden || examPath !== hash) return;
+    const questions = examQuestions[paper.id];
+    const target = questions.filter(q => !sectionHeadingOnly(q))[Number(match[3] || 1) - 1];
+    const key = `${paper.id}:${mode}`;
+    const session = examState.sessions[key] ||= {answers:{}, flags:{}, elapsed:0, submitted:false};
+    session.index = target ? questions.indexOf(target) : 0;
+    startExam(paper.id, mode);
+  });
+  return true;
+}
+
 function restoreWorkshopPage() {
   restoringWorkshopPage = true;
   let opened = false;
+  let examOpened = false;
   try {
     const match = /^#\/(geometry|calculus|c)\/(lesson|knowledge|practice)\/([^/]+)$/.exec(location.hash);
     if (match) opened = openWorkshopPage(match[1], match[2], decodeURIComponent(match[3]));
@@ -290,6 +465,7 @@ function restoreWorkshopPage() {
         leavePlatformHome();
         window.dispatchEvent(new Event('resize'));
       } else if (location.hash === '#/exams') openExamLibrary();
+      else if (restoreExamPath(location.hash)) examOpened = true;
       else { hideWorkshopViews(); showPlatformHome(); }
     }
   } catch (error) {
@@ -299,7 +475,7 @@ function restoreWorkshopPage() {
   } finally {
     restoringWorkshopPage = false;
   }
-  const canonical = opened ? workshopPageHash(workshopPage.subject, workshopPage.kind, workshopPage.key)
+  const canonical = examOpened ? examPath : opened ? workshopPageHash(workshopPage.subject, workshopPage.kind, workshopPage.key)
     : ['#/calculator', '#/exams'].includes(location.hash) ? location.hash : '#/';
   if (canonical !== location.hash) window.history.replaceState(null, '', canonical);
 }
@@ -307,8 +483,9 @@ window.addEventListener('hashchange', restoreWorkshopPage);
 
 const workshopViewObserver = new MutationObserver(() => {
   if (Object.values(workshopSubjects).some(config => config.view.classList.contains('open'))) return;
-  const hash = !platformHome.hidden ? '#/' : !examOverlay.hidden ? '#/exams' : '#/calculator';
+  const hash = !platformHome.hidden ? '#/' : !examOverlay.hidden ? examPath : '#/calculator';
   workshopPage = null;
+  if (!examOverlay.hidden && hash !== '#/exams') return;
   document.title = `${hash === '#/exams' ? '真题刷题 · ' : hash === '#/calculator' ? '计算工具 · ' : ''}学习工坊`;
   if (!restoringWorkshopPage && location.hash !== hash) window.history.pushState(null, '', hash);
 });
