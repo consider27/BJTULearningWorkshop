@@ -1401,7 +1401,7 @@ function cChapterSummary(kind) {
     return {
       number: String(index + 1).padStart(2, '0'),
       title,
-      detail: `${pages.length} 个主题`,
+      detail: calculusSections[index + 1] ? `${calculusSections[index + 1].length} 节` : `${pages.length} 个主题`,
       target: `calculus:${pages[0]?.id || ''}`,
     };
   });

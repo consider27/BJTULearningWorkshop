@@ -80,7 +80,9 @@ function openChapterPractice(subject, chapter) {
 }
 
 function chapterEntries(subject, group) {
-  return [...group.lessons.map(item => ({...item, kind: 'lesson'})),
+  const sections = subject === 'calculus' && calculusSections[group.id];
+  const lessons = sections ? sections.map(([title, ...topics]) => ({title, topics, id: topics[0]})) : group.lessons;
+  return [...lessons.map(item => ({...item, kind: 'lesson'})),
     ...(subject === 'c' ? [] : [{id: group.id, title: '知识清单 · 题型总结', kind: 'knowledge'}]),
     {id: group.id, title: '习题课', kind: 'practice'}];
 }
@@ -90,7 +92,7 @@ function renderChapterNavigation(subject) {
   const current = workshopPage;
   const chapter = workshopChapter(subject, current.key, current.kind);
   const entries = config.chapters.flatMap(group => chapterEntries(subject, group));
-  const active = item => current.kind === item.kind && current.key === item.id;
+  const active = item => current.kind === item.kind && (current.key === item.id || item.topics?.includes(current.key));
   const label = item => `${subject === 'c' && cCourseState.done.includes(item.id) ? '✓ ' : ''}${calculusEscape(item.title)}`;
   const nav = document.getElementById(config.nav);
   nav.innerHTML = config.chapters.map((group, index) => `<div class="course-chapter">
@@ -117,10 +119,42 @@ function renderChapterNavigation(subject) {
   const nextButton = current.kind !== 'lesson' ? config.view.querySelector('[data-chapter-next]') : document.getElementById(config.next);
   previousButton.disabled = !previous;
   previousButton.textContent = previous?.kind === 'knowledge' ? '← 知识清单与题型总结' : previous?.kind === 'practice' ? '← 上一章习题课' : '← 上一节';
-  previousButton.onclick = () => previous && go(`${previous.kind}/${previous.id}`);
+  previousButton.onclick = () => previous && go(`${previous.kind}/${previous.topics?.at(-1) || previous.id}`);
   nextButton.disabled = !next;
   nextButton.textContent = next?.kind === 'knowledge' ? '知识清单与题型总结 →' : next?.kind === 'practice' ? '进入本章习题课 →' : current.kind === 'practice' ? '下一章 →' : '下一节 →';
   nextButton.onclick = () => next && go(`${next.kind}/${next.id}`);
+  const section = entries[position];
+  if (!section.topics) return;
+
+  const topicIndex = section.topics.indexOf(current.key);
+  const partNav = document.createElement('nav');
+  partNav.className = 'calculus-parts';
+  partNav.setAttribute('aria-label', section.title);
+  const heading = document.createElement('strong');
+  heading.textContent = section.title;
+  partNav.append(heading);
+  if (section.topics.length > 1) {
+    for (const id of section.topics) {
+      const topic = chapter.lessons.find(page => page.id === id);
+      const button = document.createElement('button');
+      button.textContent = (calculusState.done.includes(id) ? '✓ ' : '') + topic.title.split('：')[0];
+      if (id === current.key) button.setAttribute('aria-current', 'page');
+      button.onclick = () => go(`lesson/${id}`);
+      partNav.append(button);
+    }
+  }
+  const hero = config.view.querySelector('.lesson-hero');
+  hero.after(partNav);
+  const previousTopic = section.topics[topicIndex - 1] || previous?.topics?.at(-1);
+  if (previousTopic) {
+    previousButton.onclick = () => go(`lesson/${previousTopic}`);
+    if (topicIndex > 0) previousButton.textContent = '← 上一部分';
+  }
+  const nextTopic = section.topics[topicIndex + 1];
+  if (nextTopic) {
+    nextButton.textContent = '下一部分 →';
+    nextButton.onclick = () => go(`lesson/${nextTopic}`);
+  }
 }
 
 function renderChapterPractice(subject) {
@@ -284,6 +318,10 @@ for (const view of [platformHome, overlay, calculusOverlay, cOverlay, examOverla
 
 const chapterPageStyle = document.createElement('style');
 chapterPageStyle.textContent = `
+  .calculus-parts{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px}
+  .calculus-parts strong{width:100%;line-height:1.6}
+  .calculus-parts button{font-size:13px;white-space:normal;line-height:1.5}
+  .calculus-parts [aria-current]{background:var(--accent-soft);color:var(--green);border-color:var(--green)}
   .course-main .chapter-practice-heading{display:block;height:auto;padding:24px 0 20px;margin-bottom:24px;border-bottom:1px solid var(--line)}
   .course-main .chapter-practice-heading p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--muted)}
   .course-main .chapter-practice-heading h2{margin:0;font:600 24px/1.4 var(--font);letter-spacing:normal;color:var(--text)}
