@@ -1232,7 +1232,7 @@ cStyle.textContent = `
 .c-quiz-options button[aria-pressed=true]{background:var(--accent-soft)}
 .c-quiz-options button[aria-pressed=true] b{background:var(--accent);color:var(--button-ink)}
 .c-quiz-options span{white-space:pre-wrap}
-.c-quiz-feedback{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:var(--panel);font-size:14px;line-height:1.8;color:var(--text)}
+.c-quiz-feedback{margin:12px 0 0;font-size:14px;line-height:1.8;color:var(--text)}
 .c-summary{margin-top:27px;padding:17px 19px;border-left:3px solid var(--c-accent);border-radius:0 13px 13px 0;background:color-mix(in srgb,var(--c-accent) 8%,var(--panel2))}.c-summary span{display:block;font-size:11px;letter-spacing:1.3px;color:var(--c-accent);font-weight:700;margin-bottom:6px}.c-summary p{font-size:14px!important;line-height:1.85!important;margin:0}
 .c-lesson-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.c-lesson-actions .c-nav-buttons{display:flex;gap:8px}.c-lesson-actions button{display:flex;align-items:center;gap:7px}.c-lesson-actions svg{width:16px;height:16px}.c-complete.is-done{border-color:var(--c-accent);color:var(--c-accent);background:color-mix(in srgb,var(--c-accent) 9%,var(--panel))}
 @media(max-width:880px){
@@ -1257,7 +1257,7 @@ cOverlay.innerHTML = `<div class="course-shell c-shell">
     <div class="course-brand"><h2>C 语言程序设计</h2><p>${cCourseData.length} 章 · ${cLessons.length} 节 · ${cLessons.reduce((total, lesson) => total + lesson.quiz.length, 0)} 道自测</p></div>
     <div id="cNav"></div>
   </aside>
-  <main class="course-main c-main"><div class="c-top"><div><div class="eyebrow">LEARNING WORKSHOP / C</div><h1>C 语言程序设计</h1><p id="cProgressText"></p></div><button id="cClose">← 学科主页</button></div><div class="course-mobile-controls"><select id="cMobileNav" aria-label="选择 C 语言课程小节"></select></div><section id="cContent"></section></main></div>`;
+  <main class="course-main c-main"><div class="c-top"><div><div class="eyebrow">LEARNING WORKSHOP / C</div><h1>C 语言程序设计</h1><p id="cProgressText"></p></div><div><button id="cReviewMode" aria-pressed="false">纯净复习</button> <button id="cClose">← 学科主页</button></div></div><div class="course-mobile-controls"><select id="cMobileNav" aria-label="选择 C 语言课程小节"></select></div><section id="cContent"></section></main></div>`;
 document.body.append(cOverlay);
 
 function cQuizMarkup(lesson) {
@@ -1299,17 +1299,21 @@ function renderC() {
   nav.querySelector('.course-lessons .active')?.scrollIntoView({block: 'nearest'});
   document.getElementById('cMobileNav').innerHTML = cCourseData.map((item, index) => `<optgroup label="${index + 1} · ${cEsc(item.title)}">${item.lessons.map(nextLesson => `<option value="${nextLesson.id}" ${nextLesson.id === lesson.id ? 'selected' : ''}>${cCourseState.done.includes(nextLesson.id) ? '✓ ' : ''}${cEsc(nextLesson.title)}</option>`).join('')}</optgroup>`).join('');
   const arrow = studioIcon('arrow');
+  const review = cOverlay.classList.contains('review-mode');
+  const reviewButton = document.getElementById('cReviewMode');
+  reviewButton.setAttribute('aria-pressed', String(review));
+  reviewButton.textContent = review ? '退出纯净复习' : '纯净复习';
   document.getElementById('cContent').innerHTML = `<article class="c-lesson-card">
-    ${lessonHero('C', chapter.title, lesson.title, lesson.kicker, [lesson.duration, `${lesson.quiz.length} 道即时自测`, done ? '已完成' : '学习中'])}
-    <section><div class="c-section-title"><h3>这一节要掌握</h3></div><div class="c-goals">${lesson.goals.map((goal, index) => `<div><span>${String(index + 1).padStart(2, '0')}</span><p>${cEsc(goal)}</p></div>`).join('')}</div></section>
+    ${review ? '' : lessonHero('C', chapter.title, lesson.title, lesson.kicker, [lesson.duration, `${lesson.quiz.length} 道即时自测`, done ? '已完成' : '学习中'])}
+    ${review ? '' : `<section><div class="c-section-title"><h3>这一节要掌握</h3></div><div class="c-goals">${lesson.goals.map((goal, index) => `<div><span>${String(index + 1).padStart(2, '0')}</span><p>${cEsc(goal)}</p></div>`).join('')}</div></section>`}
     <section><div class="c-section-title"><h3>从例子理解概念</h3></div><div class="c-concept-grid">${lesson.concepts.map(([title, text]) => `<article class="c-concept"><h4>${cEsc(title)}</h4><p>${cEsc(text)}</p></article>`).join('')}</div></section>
     <section><div class="c-section-title"><h3>代码与运行结果</h3><span>先预测输出，再对照</span></div><div class="c-code-card"><div class="c-code-head"><span>${cEsc(lesson.code.title)}</span></div><pre>${cEsc(lesson.code.source)}</pre><div class="c-code-output"><b>${lesson.code.label || '输出'}</b>${cEsc(lesson.code.output)}</div><div class="c-code-note">${cEsc(lesson.code.note)}</div></div></section>
     <section><div class="c-section-title"><h3>要点回顾</h3></div><ul class="c-points">${lesson.points.map(point => `<li>${cEsc(point)}</li>`).join('')}</ul></section>
     <section><div class="c-section-title"><h3>易错对比</h3></div><div class="c-pitfall"><div class="wrong"><span>常见误区</span><p>${cEsc(lesson.pitfall.wrong)}</p></div><div class="right"><span>正确理解</span><p>${cEsc(lesson.pitfall.right)}</p></div></div></section>
-    <section><div class="c-section-title"><h3>即时自测</h3><span>答错看提示，可重新选择</span></div>${cQuizMarkup(lesson)}</section>
-    <div class="c-summary"><span>小结</span><p>${cEsc(lesson.summary)}</p></div>
+    <section><div class="c-section-title"><h3>课间小测</h3><span>答错看提示，可重新选择</span></div>${cQuizMarkup(lesson)}</section>
+    ${review ? '' : `<div class="c-summary"><span>小结</span><p>${cEsc(lesson.summary)}</p></div>`}
     <div class="c-lesson-actions">
-      <button type="button" class="c-complete ${done ? 'is-done' : ''}" id="cComplete">${done ? '✓ 已学完 · 点击取消' : '标记本节学完'}</button>
+      ${review ? '' : `<button type="button" class="c-complete ${done ? 'is-done' : ''}" id="cComplete">${done ? '✓ 已学完 · 点击取消' : '标记本节学完'}</button>`}
       <div class="c-nav-buttons"><button type="button" id="cPrevious" ${previous ? '' : 'disabled'}>← 上一节</button><button type="button" class="primary" id="cNext" ${next ? '' : 'disabled'}>下一节 ${arrow}</button></div>
     </div>
   </article>`;
@@ -1332,7 +1336,11 @@ function renderC() {
     cOverlay.classList.remove('open');
     showPlatformHome();
   };
-  document.getElementById('cComplete').onclick = () => {
+  document.getElementById('cReviewMode').onclick = () => {
+    cOverlay.classList.toggle('review-mode');
+    renderC();
+  };
+  document.getElementById('cComplete')?.addEventListener('click', () => {
     const pos = cCourseState.done.indexOf(lesson.id);
     if (pos >= 0) cCourseState.done.splice(pos, 1);
     else cCourseState.done.push(lesson.id);
@@ -1341,34 +1349,10 @@ function renderC() {
     renderC();
     document.querySelector('.c-main').scrollTop = scrollTop;
     toast(pos >= 0 ? '已取消本节完成标记' : '已记录本节学习进度');
-  };
-  if (previous) document.getElementById('cPrevious').onclick = () => go(previous.id);
-  if (next) document.getElementById('cNext').onclick = () => go(next.id);
-  content.querySelectorAll('.c-quiz').forEach((quiz, index) => {
-    const item = lesson.quiz[index];
-    const quizId = quiz.dataset.quiz;
-    const buttons = quiz.querySelectorAll('[data-c-option]');
-    const feedback = quiz.querySelector('.c-quiz-feedback');
-    function showSelection(selected) {
-      const correct = selected === item.answer;
-      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
-      const label = document.createElement('strong');
-      label.textContent = correct ? '理解正确。' : '再想一想。';
-      feedback.dataset.correct = String(correct);
-      feedback.hidden = false;
-      feedback.replaceChildren(label, correct ? item.explain : item.hint);
-      highlightExamCode(feedback);
-    }
-    const saved = cCourseState.answers[quizId]?.selected;
-    if (Number.isInteger(saved) && buttons[saved]) showSelection(saved);
-    buttons.forEach((button, selected) => {
-      button.onclick = () => {
-        cCourseState.answers[quizId] = { selected, correct: selected === item.answer };
-        saveCCourse();
-        showSelection(selected);
-      };
-    });
   });
+  if (previous) document.getElementById('cPrevious')?.addEventListener('click', () => go(previous.id));
+  if (next) document.getElementById('cNext')?.addEventListener('click', () => go(next.id));
+  bindCQuiz(content, lesson);
   rememberVisit({ type: 'c', key: lesson.id, category: 'C 语言程序设计', title: lesson.title });
 }
 
@@ -1611,3 +1595,31 @@ function renderDashboard() {
 
 renderDashboard();
 cOverlay.dispatchEvent(new Event('c-course-ready', { bubbles: true }));
+
+function bindCQuiz(content, lesson) {
+  content.querySelectorAll('.c-quiz').forEach((quiz, index) => {
+    const item = lesson.quiz[index];
+    const quizId = quiz.dataset.quiz;
+    const buttons = quiz.querySelectorAll('[data-c-option]');
+    const feedback = quiz.querySelector('.c-quiz-feedback');
+    function showSelection(selected) {
+      const correct = selected === item.answer;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+      const label = document.createElement('strong');
+      label.textContent = correct ? '✓ 回答正确！' : '✕ 再想一想';
+      feedback.dataset.correct = String(correct);
+      feedback.hidden = false;
+      feedback.replaceChildren(label, correct ? item.explain : item.hint);
+      highlightExamCode(feedback);
+    }
+    const saved = cCourseState.answers[quizId]?.selected;
+    if (Number.isInteger(saved) && buttons[saved]) showSelection(saved);
+    buttons.forEach((button, selected) => {
+      button.onclick = () => {
+        cCourseState.answers[quizId] = { selected, correct: selected === item.answer };
+        saveCCourse();
+        showSelection(selected);
+      };
+    });
+  });
+}
