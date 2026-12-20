@@ -216,6 +216,14 @@ function renderChapterKnowledge(subject) {
   config.view.querySelectorAll('[data-summary-target]').forEach(button => {
     button.onclick = () => config.view.querySelector('#'+button.dataset.summaryTarget).scrollIntoView({block:'start'});
   });
+  const jump = config.view.querySelector('.chapter-summary-links select');
+  jump.onchange = () => {
+    const topic = config.view.querySelector(`[data-summary-item="${jump.value}"]`);
+    if (!topic) return;
+    topic.focus({preventScroll:true});
+    topic.scrollIntoView({block:'start'});
+    jump.selectedIndex = 0;
+  };
   readingRail(config.view);
   config.view.querySelector('.lesson-toc h3').textContent = '本章清单导航';
   recordWorkshopPage(subject, 'knowledge', chapter.id, `${chapter.title} · 知识清单`);
@@ -402,12 +410,19 @@ chapterPageStyle.textContent = `
   .chapter-practice-filter{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
   .chapter-practice-filter select{max-width:100%;min-width:0}
   .chapter-practice select{max-width:100%}
-  .chapter-summary-links{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 30px}
-  .chapter-knowledge-topic{padding:24px 0;border-bottom:1px solid var(--line)}
+  /* Offset the scroll pane's top padding so text never peeks above the pinned menu. */
+  .chapter-summary-links{container:chapter-menu / inline-size;display:flex;gap:10px;align-items:center;position:sticky;top:-24px;z-index:2;background:var(--panel);padding:10px 0;border-bottom:1px solid var(--line);margin:14px 0}
+  @media(max-width:760px){.chapter-summary-links{top:-18px}}
+  .chapter-summary-links select{flex:1;min-width:0;width:0;margin:0}
+  .chapter-summary-links button{white-space:nowrap;margin:0}
+  @container chapter-menu (max-width:340px){[data-summary-target=chapterKnowledgeList]{display:none}}
+  .chapter-knowledge-topic{padding:16px 0;border-bottom:1px solid var(--line)}
   .chapter-knowledge-topic h3,.chapter-type h3{font-size:20px;color:var(--text);line-height:1.6}
   .chapter-knowledge-topic h4{font-size:15px;margin:20px 0 8px}
   .chapter-knowledge p,.chapter-knowledge li{line-height:2;font-size:15px}
-  .chapter-knowledge>section{padding-top:16px;scroll-margin-top:22px}
+  .chapter-knowledge>section,.chapter-knowledge [data-summary-item]{scroll-margin-top:76px}
+  .chapter-knowledge [data-summary-item]:focus{outline:none}
+  .chapter-knowledge [data-summary-item]:focus > :first-child{border-inline-start:3px solid var(--green);padding-inline-start:10px;color:var(--green)}
   .chapter-type{margin:24px 0;padding:24px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}
   .chapter-type h3{margin:8px 0 16px}
   .chapter-trap{border-left:3px solid var(--green);padding-left:14px;margin-top:18px}
